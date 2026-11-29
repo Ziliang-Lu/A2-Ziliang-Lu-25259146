@@ -25,6 +25,21 @@ public class Ride extends Attraction implements Inspectable {
         return hasOperator() && hasWaitingVisitors() && isOpen();
     }
 
+    // Explains which of the three conditions is missing.
+    @Override
+    public String getRefusalReason() {
+        if (!hasOperator()) {
+            return "no operator";
+        }
+        if (!isOpen()) {
+            return "closed for inspection";
+        }
+        if (!hasWaitingVisitors()) {
+            return "no visitors waiting";
+        }
+        return "ready to run";
+    }
+
     // Returns the kind of attraction this object is.
     @Override
     public String getType() {

@@ -22,6 +22,15 @@ public class Show extends Attraction {
         return hasOperator();
     }
 
+    // A show only ever refuses when it has no operator.
+    @Override
+    public String getRefusalReason() {
+        if (!hasOperator()) {
+            return "no operator";
+        }
+        return "ready to run";
+    }
+
     // Returns the kind of attraction this object is.
     @Override
     public String getType() {

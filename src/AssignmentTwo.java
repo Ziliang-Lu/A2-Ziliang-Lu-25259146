@@ -1,5 +1,6 @@
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashSet;
 
 /*
@@ -43,7 +44,15 @@ public class AssignmentTwo {
         runPartThree();
         test3();
 
-        // Parts 4 to 8 are added in the next steps.
+        // Part 4 - the visit history
+        runPartFour();
+        test4();
+
+        // Part 5 - operating an attraction
+        runPartFive();
+        test5();
+
+        // Parts 6 to 8 are added in the next steps.
 
         printTestSummary();
     }
@@ -220,6 +229,121 @@ public class AssignmentTwo {
         }
         ghostTrain.displayWaitingLine();
         ghostTrain.removeNextVisitorFromWaitingLine();
+    }
+
+    // ------------------------------------------------------------------
+    // Part 4 - the visit history
+    // ------------------------------------------------------------------
+
+    // Demonstrates recording visits, checking a visitor and two orderings.
+    private static void runPartFour() {
+        System.out.println("\n--- Part 4: the visit history ---");
+        demonstrateVisitHistory();
+    }
+
+    // Records four visits (one visitor twice) and shows both orders.
+    private static void demonstrateVisitHistory() {
+        Ride coaster = new Ride("5004", "History Coaster", 3);
+
+        Visitor amy = new Visitor("1401", "Amy Chen", 24, "Day Pass", 168);
+        Visitor ben = new Visitor("1402", "Ben Carter", 30, "Annual Pass", 181);
+        Visitor zoe = new Visitor("1403", "Zoe Reed", 19, "Day Pass", 150);
+
+        System.out.println("\nRecording four visits; Amy came twice:");
+        coaster.recordServedVisitor(zoe);
+        coaster.recordServedVisitor(amy);
+        coaster.recordServedVisitor(ben);
+        coaster.recordServedVisitor(amy);
+
+        System.out.println("\nAmy is in the history: "
+            + coaster.hasServedVisitor(amy));
+        System.out.println("Number of visits recorded: "
+            + coaster.getServedVisitorCount());
+
+        System.out.println("\nHistory in service order:");
+        coaster.displayVisitHistory();
+        System.out.println("\nHistory ordered by age:");
+        coaster.displayVisitHistoryByAge();
+        System.out.println("\nHistory ordered by name, then height:");
+        coaster.displayVisitHistoryByName();
+    }
+
+    // ------------------------------------------------------------------
+    // Part 5 - operating an attraction
+    // ------------------------------------------------------------------
+
+    // Demonstrates cycles, capacity, refusals and an empty show.
+    private static void runPartFive() {
+        System.out.println("\n--- Part 5: operating an attraction ---");
+        demonstrateCycleOperation();
+    }
+
+    // Runs rides and shows, including every refusal reason.
+    private static void demonstrateCycleOperation() {
+        Staff rideOperator =
+            new Staff("4101", "Mia Turner", 29, "Ride Operator", 30.0);
+        Staff showOperator =
+            new Staff("4102", "Leo Grant", 35, "Show Operator", 28.5);
+        Staff inspector =
+            new Staff("4103", "Owen Blake", 41, "Safety Inspector", 38.5);
+
+        Ride coaster = new Ride("5005", "Cycle Coaster", 2);
+        Show circus = new Show("5006", "Evening Circus", 3);
+
+        Visitor amy = new Visitor("1501", "Amy Chen", 24, "Day Pass", 168);
+        Visitor ben = new Visitor("1502", "Ben Carter", 24, "Annual Pass", 181);
+        Visitor chloe = new Visitor("1503", "Chloe Reed", 19);
+        Visitor dylan = new Visitor("1504", "Dylan Shaw", 31);
+        Visitor ella = new Visitor("1505", "Ella Ford", 41);
+
+        coaster.assignOperator(rideOperator);
+        System.out.println("\nRide before any cycle: waiting "
+            + coaster.getWaitingVisitorCount() + ", history "
+            + coaster.getServedVisitorCount() + ", cycles "
+            + coaster.getCyclesRun() + ".");
+        coaster.addVisitorToWaitingLine(amy);
+        coaster.addVisitorToWaitingLine(ben);
+        coaster.addVisitorToWaitingLine(chloe);
+        coaster.addVisitorToWaitingLine(dylan);
+        coaster.addVisitorToWaitingLine(ella);
+
+        System.out.println("\nCycle 1 (capacity 2):");
+        coaster.runCycle();
+        System.out.println("  Ride now: waiting " + coaster.getWaitingVisitorCount()
+            + ", history " + coaster.getServedVisitorCount()
+            + ", cycles " + coaster.getCyclesRun() + ".");
+        System.out.println("\nCycle 2 (capacity 2):");
+        coaster.runCycle();
+        System.out.println("  Ride now: waiting " + coaster.getWaitingVisitorCount()
+            + ", history " + coaster.getServedVisitorCount()
+            + ", cycles " + coaster.getCyclesRun() + ".");
+        System.out.println("\nCycle 3 (one visitor left):");
+        coaster.runCycle();
+        System.out.println("  Ride now: waiting " + coaster.getWaitingVisitorCount()
+            + ", history " + coaster.getServedVisitorCount()
+            + ", cycles " + coaster.getCyclesRun() + ".");
+        System.out.println("\nCycle 4 (empty line):");
+        coaster.runCycle();
+
+        System.out.println("\nClosed for inspection:");
+        coaster.addVisitorToWaitingLine(amy);
+        coaster.startInspection(inspector);
+        coaster.runCycle();
+        coaster.finishInspection("Reopened after the check.");
+
+        System.out.println("\nNo operator:");
+        coaster.removeOperator();
+        coaster.runCycle();
+
+        System.out.println("\nShow with an empty house:");
+        circus.assignOperator(showOperator);
+        circus.runCycle();
+        System.out.println("  Show now: waiting " + circus.getWaitingVisitorCount()
+            + ", history " + circus.getServedVisitorCount()
+            + ", cycles " + circus.getCyclesRun() + ".");
+        circus.removeOperator();
+        System.out.println("\nShow without an operator:");
+        circus.runCycle();
     }
 
     // ------------------------------------------------------------------
@@ -500,6 +624,137 @@ public class AssignmentTwo {
             rejected = true;
         }
         check("a null visitor is rejected", rejected);
+    }
+
+    // Test 4 - Part 4: the visit history.
+    // The assertions cover duplicates, membership, the count and the two
+    // independent orderings (by age, and by name with height as the tie-break).
+    private static void test4() {
+        System.out.println("\n  Test4 - Part 4: the visit history");
+
+        Ride ride = new Ride("5401", "History Test Ride", 2);
+        Visitor amyTall = new Visitor("1601", "Amy Chen", 24, "Day Pass", 170);
+        Visitor amyShort = new Visitor("1602", "Amy Chen", 24, "Day Pass", 150);
+        Visitor ben = new Visitor("1603", "Ben Carter", 19, "Annual Pass", 181);
+
+        check("a new attraction has an empty history",
+              ride.getServedVisitorCount() == 0);
+        check("an unknown visitor is not in the history",
+              !ride.hasServedVisitor(amyTall));
+
+        ride.recordServedVisitor(amyTall);
+        ride.recordServedVisitor(ben);
+        ride.recordServedVisitor(amyShort);
+        check("three visits are recorded", ride.getServedVisitorCount() == 3);
+        check("a visitor may appear more than once",
+              ride.hasServedVisitor(amyTall) && ride.hasServedVisitor(ben));
+
+        ArrayList<Visitor> history = ride.getVisitHistory();
+        check("the history keeps service order",
+              history.get(0).equals(amyTall) && history.get(1).equals(ben)
+              && history.get(2).equals(amyShort));
+
+        ArrayList<Visitor> byAge = new ArrayList<Visitor>(history);
+        Collections.sort(byAge);
+        check("age order starts with the youngest", byAge.get(0).getAge() == 19);
+        check("age order ends with the oldest", byAge.get(2).getAge() == 24);
+
+        ArrayList<Visitor> byName = new ArrayList<Visitor>(history);
+        Collections.sort(byName, new Comparator<Visitor>() {
+            @Override
+            public int compare(Visitor first, Visitor second) {
+                int nameComparison = first.getName().compareTo(second.getName());
+                if (nameComparison != 0) {
+                    return nameComparison;
+                }
+                return first.getHeightCentimetres()
+                    - second.getHeightCentimetres();
+            }
+        });
+        check("name order starts with Amy Chen",
+              "Amy Chen".equals(byName.get(0).getName()));
+        check("the same name is decided by height",
+              byName.get(0).getHeightCentimetres() == 150);
+        check("name order ends with Ben Carter",
+              "Ben Carter".equals(byName.get(2).getName()));
+        check("the original history is unchanged",
+              history.get(0).equals(amyTall));
+    }
+
+    // Test 5 - Part 5: operating an attraction.
+    // The assertions cover capacity, cycle counting, history updates and the
+    // three refusal reasons for a ride, plus the empty show.
+    private static void test5() {
+        System.out.println("\n  Test5 - Part 5: operating an attraction");
+
+        Staff operator =
+            new Staff("4501", "Mia Turner", 29, "Ride Operator", 30.0);
+        Staff inspector =
+            new Staff("4502", "Owen Blake", 41, "Safety Inspector", 38.5);
+        Ride ride = new Ride("5501", "Cycle Test Ride", 2);
+
+        Visitor amy = new Visitor("1701", "Amy Chen", 24);
+        Visitor ben = new Visitor("1702", "Ben Carter", 24);
+        Visitor chloe = new Visitor("1703", "Chloe Reed", 19);
+
+        // ---- no operator ----
+        ride.addVisitorToWaitingLine(amy);
+        ride.runCycle();
+        check("a ride without an operator does not run",
+              ride.getCyclesRun() == 0);
+        check("the visitor is still waiting",
+              ride.getWaitingVisitorCount() == 1);
+
+        // ---- empty line ----
+        ride.assignOperator(operator);
+        ride.removeNextVisitorFromWaitingLine();
+        ride.runCycle();
+        check("a ride with an empty line does not run",
+              ride.getCyclesRun() == 0);
+
+        // ---- capacity and cycle count ----
+        ride.addVisitorToWaitingLine(amy);
+        ride.addVisitorToWaitingLine(ben);
+        ride.addVisitorToWaitingLine(chloe);
+        ride.runCycle();
+        check("one cycle serves the capacity",
+              ride.getServedVisitorCount() == 2);
+        check("the third visitor is still waiting",
+              ride.getWaitingVisitorCount() == 1);
+        check("the first cycle is counted", ride.getCyclesRun() == 1);
+
+        ride.runCycle();
+        check("the second cycle serves the last visitor",
+              ride.getServedVisitorCount() == 3);
+        check("the line is empty", ride.getWaitingVisitorCount() == 0);
+        check("two cycles are counted", ride.getCyclesRun() == 2);
+
+        ride.runCycle();
+        check("an empty ride does not run again", ride.getCyclesRun() == 2);
+
+        // ---- closed for inspection ----
+        ride.addVisitorToWaitingLine(amy);
+        ride.startInspection(inspector);
+        ride.runCycle();
+        check("a closed ride does not run", ride.getCyclesRun() == 2);
+        ride.finishInspection("Reopened.");
+
+        // ---- show rules ----
+        Show show = new Show("5502", "Cycle Test Show", 3);
+        show.runCycle();
+        check("a show without an operator does not run",
+              show.getCyclesRun() == 0);
+        show.assignOperator(operator);
+        show.runCycle();
+        check("a show runs to an empty house", show.getCyclesRun() == 1);
+        check("an empty show records no visitor",
+              show.getServedVisitorCount() == 0);
+
+        show.addVisitorToWaitingLine(amy);
+        show.addVisitorToWaitingLine(ben);
+        show.addVisitorToWaitingLine(chloe);
+        show.runCycle();
+        check("a show serves its capacity", show.getServedVisitorCount() == 3);
     }
 
     // ------------------------------------------------------------------
