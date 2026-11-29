@@ -69,6 +69,29 @@ public class Staff extends Person {
         return hourlyRate;
     }
 
+    // Inspects any inspectable object: closes it, records the result and
+    // opens it again. The object stays closed for the whole inspection, so it
+    // cannot serve visitors while the check is running.
+    // Throws IllegalArgumentException when the target is null or the result
+    // is null or blank.
+    public void performInspection(Inspectable target, String result) {
+        if (target == null) {
+            throw new IllegalArgumentException(
+                "An inspectable target must not be null.");
+        }
+        if (result == null || result.trim().length() == 0) {
+            throw new IllegalArgumentException(
+                "An inspection result must not be empty.");
+        }
+        target.startInspection(this);
+        System.out.println("  " + getName() + " started inspecting "
+            + target.getName() + " (" + target.getInspectionStatus() + ").");
+        target.finishInspection(result);
+        System.out.println("  " + getName() + " finished inspecting "
+            + target.getName() + ": " + target.getInspectionResult()
+            + " (" + target.getInspectionStatus() + ").");
+    }
+
     // Returns the kind of person this object is.
     @Override
     public String getRole() {

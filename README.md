@@ -17,17 +17,22 @@ everything to the console.
 ```
 A2-Ziliang-Lu-25259146/
   src/
-    AssignmentTwo.java          entry point: part demos + tests
-    Person.java                 abstract parent of Staff and Visitor
-    Staff.java                  staff member: position and hourly rate
-    Visitor.java                visitor: ticket and height, ordered by age
+    AssignmentTwo.java           entry point: part demos + tests
+    Person.java                  abstract parent of Staff and Visitor
+    Staff.java                   staff member: position, hourly rate, inspections
+    Visitor.java                 visitor: ticket and height, ordered by age
     InvalidPersonException.java  unchecked error for invalid person data
+    Inspectable.java             interface for anything staff can inspect
+    InspectionRecord.java        inspection state shared by Ride and Toilet
+    Attraction.java              abstract parent of Ride and Show
+    Ride.java                    ride: needs an operator and waiting visitors
+    Show.java                    show: runs with an operator, even when empty
+    Toilet.java                  toilet: inspectable, but not an attraction
   README.md
 ```
 
-Parts 2-8 (attractions, waiting line, history, cycles, park, file storage,
-concurrency) are added step by step; the class list in the design document is
-updated with each step.
+Parts 4-8 (history, cycles, park, file storage, concurrency) are added step by
+step; the class list in the design document is updated with each step.
 
 ## Build and run
 
@@ -51,6 +56,6 @@ JDK 26).
 ## Tests
 
 Tests are part of `AssignmentTwo` and run from `main`: `test1()` covers Part 1,
-and later parts add `test2()`, `test3()` and so on. Each assertion prints
-`[PASS]` or `[FAIL]`, and the run ends with a summary such as
-`Test summary: 30 passed, 0 failed.`
+`test2()` covers Part 2, `test3()` covers Part 3, and later parts add more.
+Each assertion prints `[PASS]` or `[FAIL]`, and the run ends with a summary such
+as `Test summary: 60 passed, 0 failed.`

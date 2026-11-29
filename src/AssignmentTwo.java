@@ -35,7 +35,15 @@ public class AssignmentTwo {
         runPartOne();
         test1();
 
-        // Parts 2 to 8 are added in the next steps.
+        // Part 2 - modelling the park's attractions
+        runPartTwo();
+        test2();
+
+        // Part 3 - the waiting line
+        runPartThree();
+        test3();
+
+        // Parts 4 to 8 are added in the next steps.
 
         printTestSummary();
     }
@@ -121,6 +129,97 @@ public class AssignmentTwo {
             System.out.println("  rejected " + exception.getFieldName()
                                + ": " + exception.getMessage());
         }
+    }
+
+    // ------------------------------------------------------------------
+    // Part 2 - modelling the park's attractions
+    // ------------------------------------------------------------------
+
+    // Demonstrates attractions, operator assignment and inspections.
+    private static void runPartTwo() {
+        System.out.println("\n--- Part 2: modelling the park's attractions ---");
+        demonstrateAttractions();
+    }
+
+    // Creates a ride, a show and a toilet, then inspects the ride and toilet.
+    private static void demonstrateAttractions() {
+        Staff rideOperator =
+            new Staff("2101", "Mia Turner", 29, "Ride Operator", 30.0);
+        Staff showOperator =
+            new Staff("2102", "Leo Grant", 35, "Show Operator", 28.5);
+        Staff inspector =
+            new Staff("2103", "Owen Blake", 41, "Safety Inspector", 38.5);
+
+        Ride coaster = new Ride("5001", "Dragon Coaster", 2);
+        Show circus = new Show("5002", "Starlight Circus", 8);
+        Toilet toilet = new Toilet("6001", "Toilet near the gate");
+
+        System.out.println("\nAttractions created:");
+        System.out.println("  " + coaster);
+        System.out.println("  " + circus);
+        System.out.println("  " + toilet);
+
+        System.out.println("\nAssigning and removing operators:");
+        coaster.assignOperator(rideOperator);
+        circus.assignOperator(showOperator);
+        System.out.println("  " + coaster);
+        System.out.println("  " + circus);
+        coaster.removeOperator();
+        coaster.assignOperator(rideOperator);
+
+        System.out.println("\nInspecting the ride:");
+        inspector.performInspection(coaster, "Brakes and restraints passed.");
+        System.out.println("  Ride open after inspection: " + coaster.isOpen()
+            + " | last result: " + coaster.getInspectionResult());
+
+        System.out.println("\nInspecting the toilet:");
+        inspector.performInspection(toilet, "Clean and fully stocked.");
+        System.out.println("  Toilet open after inspection: " + toilet.isOpen()
+            + " | last result: " + toilet.getInspectionResult());
+
+        System.out.println("\nA show is not Inspectable: only rides and "
+            + "toilets are inspected.");
+    }
+
+    // ------------------------------------------------------------------
+    // Part 3 - the waiting line
+    // ------------------------------------------------------------------
+
+    // Demonstrates the first-in-first-out waiting line.
+    private static void runPartThree() {
+        System.out.println("\n--- Part 3: the waiting line ---");
+        demonstrateWaitingLine();
+    }
+
+    // Adds visitors to a ride, displays the line and serves them in order.
+    private static void demonstrateWaitingLine() {
+        Staff operator =
+            new Staff("3101", "Nina Brooks", 27, "Ride Operator", 30.0);
+        Ride ghostTrain = new Ride("5003", "Ghost Train", 2);
+        ghostTrain.assignOperator(operator);
+
+        Visitor amy = new Visitor("1101", "Amy Chen", 24, "Day Pass", 168);
+        Visitor ben = new Visitor("1102", "Ben Carter", 24, "Annual Pass", 181);
+        Visitor chloe = new Visitor("1103", "Chloe Reed", 19);
+        Visitor dylan = new Visitor("1104", "Dylan Shaw", 31);
+
+        System.out.println("\nJoining the line:");
+        ghostTrain.addVisitorToWaitingLine(amy);
+        ghostTrain.addVisitorToWaitingLine(ben);
+        ghostTrain.addVisitorToWaitingLine(chloe);
+        ghostTrain.addVisitorToWaitingLine(dylan);
+        ghostTrain.displayWaitingLine();
+
+        System.out.println("\nServing the next visitor:");
+        ghostTrain.removeNextVisitorFromWaitingLine();
+        ghostTrain.displayWaitingLine();
+
+        System.out.println("\nServing everyone else:");
+        while (ghostTrain.hasWaitingVisitors()) {
+            ghostTrain.removeNextVisitorFromWaitingLine();
+        }
+        ghostTrain.displayWaitingLine();
+        ghostTrain.removeNextVisitorFromWaitingLine();
     }
 
     // ------------------------------------------------------------------
@@ -270,6 +369,137 @@ public class AssignmentTwo {
         check("toString() shows the height",
               defaultVisitor.toString()
                   .contains(Visitor.DEFAULT_HEIGHT_CENTIMETRES + " cm"));
+    }
+
+    // Test 2 - Part 2: attractions, operators and inspections.
+    // The assertions cover the operator link, the two different run rules,
+    // the inspection contract and the independence of the inspection records.
+    private static void test2() {
+        System.out.println("\n  Test2 - Part 2: Attraction, Ride, Show, Toilet");
+
+        Staff operator =
+            new Staff("2201", "Mia Turner", 29, "Ride Operator", 30.0);
+        Staff inspector =
+            new Staff("2202", "Owen Blake", 41, "Safety Inspector", 38.5);
+
+        // ---- the operator link ----
+        Ride ride = new Ride("5101", "Test Coaster", 2);
+        check("a new ride has no operator", !ride.hasOperator());
+        ride.assignOperator(operator);
+        check("the operator is remembered", ride.hasOperator());
+        check("the operator can be read back",
+              operator.equals(ride.getOperator()));
+        ride.removeOperator();
+        check("the operator can be removed", !ride.hasOperator());
+
+        // ---- the two run rules ----
+        ride.assignOperator(operator);
+        check("a ride with no visitors does not run", !ride.canRunCycle());
+        Show show = new Show("5102", "Test Show", 4);
+        check("a show with no operator does not run", !show.canRunCycle());
+        show.assignOperator(operator);
+        check("a show runs even with an empty house", show.canRunCycle());
+
+        // ---- inspection closes the ride ----
+        ride.startInspection(inspector);
+        check("the ride is closed during inspection", !ride.isOpen());
+        check("the status names the inspector",
+              ride.getInspectionStatus().contains("Owen Blake"));
+        check("a closed ride cannot run", !ride.canRunCycle());
+        ride.finishInspection("Brakes passed.");
+        check("the ride opens after inspection", ride.isOpen());
+        check("the result is recorded",
+              "Brakes passed.".equals(ride.getInspectionResult()));
+
+        // ---- a toilet honours the same contract ----
+        Toilet toilet = new Toilet("6101", "Test Toilet");
+        toilet.startInspection(inspector);
+        check("the toilet is closed during inspection", !toilet.isOpen());
+        toilet.finishInspection("Clean.");
+        check("the toilet opens after inspection", toilet.isOpen());
+        check("the toilet records its result",
+              "Clean.".equals(toilet.getInspectionResult()));
+
+        // ---- the two records are independent ----
+        check("the ride and the toilet keep separate results",
+              !toilet.getInspectionResult().equals(ride.getInspectionResult()));
+
+        // ---- a blank result is rejected ----
+        boolean rejected = false;
+        try {
+            ride.startInspection(inspector);
+            ride.finishInspection("   ");
+        } catch (IllegalArgumentException exception) {
+            rejected = true;
+        }
+        check("a blank inspection result is rejected", rejected);
+        ride.finishInspection("Re-checked.");
+        check("the ride is open again after the retry", ride.isOpen());
+    }
+
+    // Test 3 - Part 3: the waiting line.
+    // The assertions cover the first-in-first-out order, the empty line, the
+    // link between the line and the ride rule, and the unlimited line size.
+    private static void test3() {
+        System.out.println("\n  Test3 - Part 3: the waiting line");
+
+        Staff operator =
+            new Staff("3201", "Nina Brooks", 27, "Ride Operator", 30.0);
+        Ride ride = new Ride("5201", "Test Ghost Train", 2);
+        ride.assignOperator(operator);
+
+        Visitor first = new Visitor("1201", "Amy Chen", 24);
+        Visitor second = new Visitor("1202", "Ben Carter", 24);
+        Visitor third = new Visitor("1203", "Chloe Reed", 19);
+
+        // ---- an attraction starts with an empty line ----
+        check("a new attraction has an empty line",
+              ride.getWaitingVisitorCount() == 0);
+
+        // ---- visitors join the end of the line ----
+        ride.addVisitorToWaitingLine(first);
+        ride.addVisitorToWaitingLine(second);
+        ride.addVisitorToWaitingLine(third);
+        check("three visitors are waiting",
+              ride.getWaitingVisitorCount() == 3);
+
+        // ---- the front visitor is served first ----
+        Visitor served = ride.removeNextVisitorFromWaitingLine();
+        check("the first visitor is served first", first.equals(served));
+        check("the line shrinks to two",
+              ride.getWaitingVisitorCount() == 2);
+        served = ride.removeNextVisitorFromWaitingLine();
+        check("the second visitor is served next", second.equals(served));
+        served = ride.removeNextVisitorFromWaitingLine();
+        check("the third visitor is served last", third.equals(served));
+        check("the line is empty again", ride.getWaitingVisitorCount() == 0);
+
+        // ---- an empty line is handled politely ----
+        served = ride.removeNextVisitorFromWaitingLine();
+        check("an empty line returns null", served == null);
+
+        // ---- the line feeds the ride rule ----
+        check("the ride cannot run without a waiting visitor",
+              !ride.canRunCycle());
+        ride.addVisitorToWaitingLine(first);
+        check("the ride can run with a visitor waiting", ride.canRunCycle());
+
+        // ---- the line has no fixed limit ----
+        for (int number = 0; number < 20; number++) {
+            ride.addVisitorToWaitingLine(
+                new Visitor("1300" + number, "Guest " + number, 20));
+        }
+        check("the line holds twenty-one visitors",
+              ride.getWaitingVisitorCount() == 21);
+
+        // ---- a null visitor is rejected ----
+        boolean rejected = false;
+        try {
+            ride.addVisitorToWaitingLine(null);
+        } catch (IllegalArgumentException exception) {
+            rejected = true;
+        }
+        check("a null visitor is rejected", rejected);
     }
 
     // ------------------------------------------------------------------
