@@ -28,11 +28,12 @@ A2-Ziliang-Lu-25259146/
     Ride.java                    ride: needs an operator and waiting visitors
     Show.java                    show: runs with an operator, even when empty
     Toilet.java                  toilet: inspectable, but not an attraction
+    Park.java                    all attractions, lookup, seats and distinct visitors
   README.md
 ```
 
-Parts 6-8 (park, file storage, concurrency) are added step by step; the class
-list in the design document is updated with each step.
+Parts 7-8 (file storage, concurrency) are added step by step; the class list in
+the design document is updated with each step.
 
 ## Build and run
 
@@ -55,7 +56,7 @@ JDK 26).
 
 ## Tests
 
-Tests are part of `AssignmentTwo` and run from `main`: `test1()` to `test5()`
-cover Parts 1 to 5, and later parts add more. Each assertion prints `[PASS]` or
+Tests are part of `AssignmentTwo` and run from `main`: `test1()` to `test6()`
+cover Parts 1 to 6, and later parts add more. Each assertion prints `[PASS]` or
 `[FAIL]`, and the run ends with a summary such as
-`Test summary: 86 passed, 0 failed.`
+`Test summary: 96 passed, 0 failed.`

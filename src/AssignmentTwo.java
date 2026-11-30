@@ -52,7 +52,11 @@ public class AssignmentTwo {
         runPartFive();
         test5();
 
-        // Parts 6 to 8 are added in the next steps.
+        // Part 6 - managing the park
+        runPartSix();
+        test6();
+
+        // Parts 7 and 8 are added in the next steps.
 
         printTestSummary();
     }
@@ -344,6 +348,64 @@ public class AssignmentTwo {
         circus.removeOperator();
         System.out.println("\nShow without an operator:");
         circus.runCycle();
+    }
+
+    // ------------------------------------------------------------------
+    // Part 6 - managing the park
+    // ------------------------------------------------------------------
+
+    // Demonstrates registration, lookup and the two park reports.
+    private static void runPartSix() {
+        System.out.println("\n--- Part 6: managing the park ---");
+        demonstrateParkManagement();
+    }
+
+    // Registers two attractions, serves visitors across both and reports.
+    private static void demonstrateParkManagement() {
+        Park park = new Park("Sunny Harbour Park");
+        Ride coaster = new Ride("6001", "Dragon Coaster", 2);
+        Show circus = new Show("6002", "Starlight Circus", 3);
+
+        System.out.println("\nRegistering attractions:");
+        park.registerAttraction(coaster);
+        park.registerAttraction(circus);
+        System.out.println("  " + park + ".");
+
+        Staff rideOperator =
+            new Staff("6101", "Mia Turner", 29, "Ride Operator", 30.0);
+        Staff showOperator =
+            new Staff("6102", "Leo Grant", 35, "Show Operator", 28.5);
+        coaster.assignOperator(rideOperator);
+        circus.assignOperator(showOperator);
+
+        Visitor amy = new Visitor("2001", "Amy Chen", 24, "Day Pass", 168);
+        Visitor ben = new Visitor("2002", "Ben Carter", 24, "Annual Pass", 181);
+        Visitor chloe = new Visitor("2003", "Chloe Reed", 19);
+        Visitor dylan = new Visitor("2004", "Dylan Shaw", 31);
+
+        coaster.addVisitorToWaitingLine(amy);
+        coaster.addVisitorToWaitingLine(ben);
+        coaster.addVisitorToWaitingLine(amy);
+        coaster.addVisitorToWaitingLine(chloe);
+        System.out.println("\nRunning the coaster twice:");
+        coaster.runCycle();
+        coaster.runCycle();
+
+        circus.addVisitorToWaitingLine(amy);
+        circus.addVisitorToWaitingLine(dylan);
+        System.out.println("\nRunning the circus once:");
+        circus.runCycle();
+
+        System.out.println("\nLooking up attractions by identifier:");
+        park.findAttractionByIdentifier("6001");
+        park.findAttractionByIdentifier("9999");
+
+        System.out.println("\nSeats per attraction:");
+        park.displaySeatsByAttraction();
+        System.out.println("  Total seats in the park: "
+            + park.getTotalSeatsServed() + ".");
+        System.out.println("  Distinct visitors in the park: "
+            + park.getDistinctVisitorCount() + ".");
     }
 
     // ------------------------------------------------------------------
@@ -755,6 +817,63 @@ public class AssignmentTwo {
         show.addVisitorToWaitingLine(chloe);
         show.runCycle();
         check("a show serves its capacity", show.getServedVisitorCount() == 3);
+    }
+
+    // Test 6 - Part 6: managing the park.
+    // The assertions cover registration, one-step lookup, seats and the
+    // distinct visitor count, including duplicate objects for one person.
+    private static void test6() {
+        System.out.println("\n  Test6 - Part 6: managing the park");
+
+        Park park = new Park("Test Park");
+        Ride ride = new Ride("6101", "Test Coaster", 2);
+        Show show = new Show("6102", "Test Circus", 3);
+
+        park.registerAttraction(ride);
+        park.registerAttraction(show);
+        check("two attractions are registered",
+              park.getAttractionCount() == 2);
+
+        boolean duplicateRejected = false;
+        try {
+            park.registerAttraction(ride);
+        } catch (IllegalArgumentException exception) {
+            duplicateRejected = true;
+        }
+        check("a duplicate identifier is rejected", duplicateRejected);
+
+        check("lookup returns the same object",
+              park.findAttractionByIdentifier("6101") == ride);
+        check("an unknown identifier returns null",
+              park.findAttractionByIdentifier("9999") == null);
+
+        Visitor amy = new Visitor("1801", "Amy Chen", 24);
+        Visitor amyAgain = new Visitor("1801", "Amy Chen", 24);
+        Visitor ben = new Visitor("1802", "Ben Carter", 24);
+        ride.recordServedVisitor(amy);
+        ride.recordServedVisitor(ben);
+        show.recordServedVisitor(amyAgain);
+
+        check("the ride has served two seats",
+              ride.getServedVisitorCount() == 2);
+        check("the show has served one seat",
+              show.getServedVisitorCount() == 1);
+        check("the park total counts every seat",
+              park.getTotalSeatsServed() == 3);
+        check("the park counts two distinct visitors",
+              park.getDistinctVisitorCount() == 2);
+
+        boolean nullRejected = false;
+        try {
+            park.registerAttraction(null);
+        } catch (IllegalArgumentException exception) {
+            nullRejected = true;
+        }
+        check("a null attraction is rejected", nullRejected);
+
+        Park emptyPark = new Park("Empty Park");
+        check("an empty park has no distinct visitors",
+              emptyPark.getDistinctVisitorCount() == 0);
     }
 
     // ------------------------------------------------------------------
