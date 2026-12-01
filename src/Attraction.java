@@ -159,6 +159,11 @@ public abstract class Attraction {
         return waitingLine.size();
     }
 
+    // Returns a copy of the waiting visitors, in the order they arrived.
+    public ArrayList<Visitor> getWaitingVisitors() {
+        return new ArrayList<Visitor>(waitingLine);
+    }
+
     // Tells whether at least one visitor is waiting.
     public boolean hasWaitingVisitors() {
         return !waitingLine.isEmpty();

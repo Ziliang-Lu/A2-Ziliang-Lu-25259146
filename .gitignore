@@ -2,6 +2,11 @@
 out/
 *.class
 
+# data files produced by the demos and tests
+park-backup.txt
+park-broken.txt
+test-park-*.txt
+
 # IDE files
 .vscode/
 .idea/
