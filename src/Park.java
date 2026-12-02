@@ -134,4 +134,58 @@ public class Park {
         return "Park " + name + " with " + attractions.size()
             + " attraction(s)";
     }
+
+    // Tests registration, one-step lookup, seats and distinct visitors.
+    public static void test() {
+        Park park = new Park("Test Park");
+        Ride ride = new Ride("6101", "Test Coaster", 2);
+        Show show = new Show("6102", "Test Circus", 3);
+
+        park.registerAttraction(ride);
+        park.registerAttraction(show);
+        TestSupport.check("two attractions are registered",
+            park.getAttractionCount() == 2);
+
+        boolean duplicateRejected = false;
+        try {
+            park.registerAttraction(ride);
+        } catch (IllegalArgumentException exception) {
+            duplicateRejected = true;
+        }
+        TestSupport.check("a duplicate identifier is rejected",
+            duplicateRejected);
+
+        TestSupport.check("lookup returns the same object",
+            park.findAttractionByIdentifier("6101") == ride);
+        TestSupport.check("an unknown identifier returns null",
+            park.findAttractionByIdentifier("9999") == null);
+
+        Visitor amy = new Visitor("1801", "Amy Chen", 24);
+        Visitor amyAgain = new Visitor("1801", "Amy Chen", 24);
+        Visitor ben = new Visitor("1802", "Ben Carter", 24);
+        ride.recordServedVisitor(amy);
+        ride.recordServedVisitor(ben);
+        show.recordServedVisitor(amyAgain);
+
+        TestSupport.check("the ride has served two seats",
+            ride.getServedVisitorCount() == 2);
+        TestSupport.check("the show has served one seat",
+            show.getServedVisitorCount() == 1);
+        TestSupport.check("the park total counts every seat",
+            park.getTotalSeatsServed() == 3);
+        TestSupport.check("the park counts two distinct visitors",
+            park.getDistinctVisitorCount() == 2);
+
+        boolean nullRejected = false;
+        try {
+            park.registerAttraction(null);
+        } catch (IllegalArgumentException exception) {
+            nullRejected = true;
+        }
+        TestSupport.check("a null attraction is rejected", nullRejected);
+
+        Park emptyPark = new Park("Empty Park");
+        TestSupport.check("an empty park has no distinct visitors",
+            emptyPark.getDistinctVisitorCount() == 0);
+    }
 }

@@ -81,4 +81,68 @@ public class Ride extends Attraction implements Inspectable {
     public String toString() {
         return buildSharedDescription() + " | " + getInspectionStatus();
     }
+
+    // Tests the operator link, the three refusal reasons, capacity and the
+    // inspection state.
+    public static void test() {
+        Staff operator =
+            new Staff("2201", "Mia Turner", 29, "Ride Operator", 30.0);
+        Staff inspector =
+            new Staff("2202", "Owen Blake", 41, "Safety Inspector", 38.5);
+        Ride ride = new Ride("5101", "Test Coaster", 2);
+
+        TestSupport.check("a new ride has no operator", !ride.hasOperator());
+        ride.assignOperator(operator);
+        TestSupport.check("the operator is remembered", ride.hasOperator());
+        TestSupport.check("the operator can be read back",
+            operator.equals(ride.getOperator()));
+        ride.removeOperator();
+        TestSupport.check("the operator can be removed", !ride.hasOperator());
+
+        ride.addVisitorToWaitingLine(new Visitor("1701", "Amy Chen", 24));
+        ride.runCycle();
+        TestSupport.check("a ride without an operator does not run",
+            ride.getCyclesRun() == 0);
+        TestSupport.check("the visitor is still waiting",
+            ride.getWaitingVisitorCount() == 1);
+
+        ride.assignOperator(operator);
+        ride.removeNextVisitorFromWaitingLine();
+        ride.runCycle();
+        TestSupport.check("a ride with an empty line does not run",
+            ride.getCyclesRun() == 0);
+
+        Visitor amy = new Visitor("1701", "Amy Chen", 24);
+        Visitor ben = new Visitor("1702", "Ben Carter", 24);
+        Visitor chloe = new Visitor("1703", "Chloe Reed", 19);
+        ride.addVisitorToWaitingLine(amy);
+        ride.addVisitorToWaitingLine(ben);
+        ride.addVisitorToWaitingLine(chloe);
+        ride.runCycle();
+        TestSupport.check("one cycle serves the capacity",
+            ride.getServedVisitorCount() == 2);
+        TestSupport.check("the third visitor is still waiting",
+            ride.getWaitingVisitorCount() == 1);
+        TestSupport.check("the first cycle is counted", ride.getCyclesRun() == 1);
+        ride.runCycle();
+        TestSupport.check("the second cycle serves the last visitor",
+            ride.getServedVisitorCount() == 3);
+        TestSupport.check("the line is empty", ride.getWaitingVisitorCount() == 0);
+        TestSupport.check("two cycles are counted", ride.getCyclesRun() == 2);
+        ride.runCycle();
+        TestSupport.check("an empty ride does not run again",
+            ride.getCyclesRun() == 2);
+
+        ride.addVisitorToWaitingLine(amy);
+        ride.startInspection(inspector);
+        ride.runCycle();
+        TestSupport.check("a closed ride does not run", ride.getCyclesRun() == 2);
+        TestSupport.check("the ride is closed during inspection", !ride.isOpen());
+        TestSupport.check("the status names the inspector",
+            ride.getInspectionStatus().contains("Owen Blake"));
+        ride.finishInspection("Reopened.");
+        TestSupport.check("the ride opens after inspection", ride.isOpen());
+        TestSupport.check("the result is recorded",
+            "Reopened.".equals(ride.getInspectionResult()));
+    }
 }

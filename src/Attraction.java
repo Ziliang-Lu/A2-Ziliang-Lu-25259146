@@ -291,4 +291,107 @@ public abstract class Attraction {
             + " | capacity " + capacityPerCycle + " | operator " + operatorName
             + " | cycles " + cyclesRun;
     }
+
+    // Tests the waiting line and the visit history, including the two orders.
+    public static void test() {
+        Staff operator =
+            new Staff("3201", "Nina Brooks", 27, "Ride Operator", 30.0);
+        Ride ride = new Ride("5201", "Test Ghost Train", 2);
+        ride.assignOperator(operator);
+
+        Visitor first = new Visitor("1201", "Amy Chen", 24);
+        Visitor second = new Visitor("1202", "Ben Carter", 24);
+        Visitor third = new Visitor("1203", "Chloe Reed", 19);
+
+        TestSupport.check("a new attraction has an empty line",
+            ride.getWaitingVisitorCount() == 0);
+        ride.addVisitorToWaitingLine(first);
+        ride.addVisitorToWaitingLine(second);
+        ride.addVisitorToWaitingLine(third);
+        TestSupport.check("three visitors are waiting",
+            ride.getWaitingVisitorCount() == 3);
+
+        Visitor served = ride.removeNextVisitorFromWaitingLine();
+        TestSupport.check("the first visitor is served first",
+            first.equals(served));
+        TestSupport.check("the line shrinks to two",
+            ride.getWaitingVisitorCount() == 2);
+        served = ride.removeNextVisitorFromWaitingLine();
+        TestSupport.check("the second visitor is served next",
+            second.equals(served));
+        served = ride.removeNextVisitorFromWaitingLine();
+        TestSupport.check("the third visitor is served last",
+            third.equals(served));
+        TestSupport.check("the line is empty again",
+            ride.getWaitingVisitorCount() == 0);
+        served = ride.removeNextVisitorFromWaitingLine();
+        TestSupport.check("an empty line returns null", served == null);
+
+        ride.addVisitorToWaitingLine(first);
+        for (int number = 0; number < 20; number++) {
+            ride.addVisitorToWaitingLine(
+                new Visitor("1300" + number, "Guest " + number, 20));
+        }
+        TestSupport.check("the line holds twenty-one visitors",
+            ride.getWaitingVisitorCount() == 21);
+        boolean queueRejected = false;
+        try {
+            ride.addVisitorToWaitingLine(null);
+        } catch (IllegalArgumentException exception) {
+            queueRejected = true;
+        }
+        TestSupport.check("a null visitor is rejected", queueRejected);
+
+        Ride historyRide = new Ride("5401", "History Test Ride", 2);
+        Visitor amyTall = new Visitor("1601", "Amy Chen", 24, "Day Pass", 170);
+        Visitor amyShort = new Visitor("1602", "Amy Chen", 24, "Day Pass", 150);
+        Visitor ben = new Visitor("1603", "Ben Carter", 19, "Annual Pass", 181);
+        TestSupport.check("a new attraction has an empty history",
+            historyRide.getServedVisitorCount() == 0);
+        TestSupport.check("an unknown visitor is not in the history",
+            !historyRide.hasServedVisitor(amyTall));
+
+        historyRide.recordServedVisitor(amyTall);
+        historyRide.recordServedVisitor(ben);
+        historyRide.recordServedVisitor(amyShort);
+        TestSupport.check("three visits are recorded",
+            historyRide.getServedVisitorCount() == 3);
+        TestSupport.check("a visitor may appear more than once",
+            historyRide.hasServedVisitor(amyTall)
+            && historyRide.hasServedVisitor(ben));
+
+        ArrayList<Visitor> history = historyRide.getVisitHistory();
+        TestSupport.check("the history keeps service order",
+            history.get(0).equals(amyTall) && history.get(1).equals(ben)
+            && history.get(2).equals(amyShort));
+
+        ArrayList<Visitor> byAge = new ArrayList<Visitor>(history);
+        Collections.sort(byAge);
+        TestSupport.check("age order starts with the youngest",
+            byAge.get(0).getAge() == 19);
+        TestSupport.check("age order ends with the oldest",
+            byAge.get(2).getAge() == 24);
+
+        ArrayList<Visitor> byName = new ArrayList<Visitor>(history);
+        Collections.sort(byName, new Comparator<Visitor>() {
+            @Override
+            public int compare(Visitor firstVisitor, Visitor secondVisitor) {
+                int nameComparison = firstVisitor.getName()
+                    .compareTo(secondVisitor.getName());
+                if (nameComparison != 0) {
+                    return nameComparison;
+                }
+                return firstVisitor.getHeightCentimetres()
+                    - secondVisitor.getHeightCentimetres();
+            }
+        });
+        TestSupport.check("name order starts with Amy Chen",
+            "Amy Chen".equals(byName.get(0).getName()));
+        TestSupport.check("the same name is decided by height",
+            byName.get(0).getHeightCentimetres() == 150);
+        TestSupport.check("name order ends with Ben Carter",
+            "Ben Carter".equals(byName.get(2).getName()));
+        TestSupport.check("the original history is unchanged",
+            history.get(0).equals(amyTall));
+    }
 }

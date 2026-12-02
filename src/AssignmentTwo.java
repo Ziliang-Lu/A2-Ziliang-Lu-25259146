@@ -3,69 +3,62 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Comparator;
-import java.util.HashSet;
 
 /*
  * The entry point of the theme park system.
  *
  * The main method is the scripted simulation the brief asks for: there is no
  * user interface, so every demonstration prints what it did to the console.
- * The simulation is divided into the eight parts of the assessment. After each
- * part is demonstrated, the matching test method runs: test1() tests Part 1,
- * test2() will test Part 2, and so on. Every test prints PASS or FAIL for each
- * assertion, and the summary at the end reports how many held.
+ * The simulation is divided into the eight parts of the assessment. Each part
+ * is demonstrated first, then the test method of the class under test runs.
+ * Every test method lives in the class it checks, so main only calls them.
  *
  * Student: Ziliang Lu (25259146)
  */
 public class AssignmentTwo {
 
-    // The line of equals signs used around the title and the test summary.
+    // The line of equals signs used around the title.
     private static final String SEPARATOR_LINE =
         "==============================================================";
 
-    // The number of assertions that held during this run.
-    private static int testsPassed = 0;
-
-    // The number of assertions that did not hold during this run.
-    private static int testsFailed = 0;
-
     // Runs the whole simulation.
-    // Each part is demonstrated first and tested immediately afterwards.
+    // Each part is demonstrated first, then its class tests are called.
     public static void main(String[] arguments) {
         printBanner();
 
         // Part 1 - modelling the park's people
         runPartOne();
-        test1();
+        Person.test();
+        Staff.test();
+        Visitor.test();
 
         // Part 2 - modelling the park's attractions
         runPartTwo();
-        test2();
+        Ride.test();
+        Show.test();
+        Toilet.test();
 
         // Part 3 - the waiting line
         runPartThree();
-        test3();
 
         // Part 4 - the visit history
         runPartFour();
-        test4();
+        Attraction.test();
 
         // Part 5 - operating an attraction
         runPartFive();
-        test5();
 
         // Part 6 - managing the park
         runPartSix();
-        test6();
+        Park.test();
 
         // Part 7 - saving and restoring the park
         runPartSeven();
-        test7();
+        ParkFileStore.test();
 
         // Part 8 is added in the next step.
 
-        printTestSummary();
+        TestSupport.printSummary();
     }
 
     // Prints the title block of the simulation.
@@ -73,14 +66,6 @@ public class AssignmentTwo {
         System.out.println(SEPARATOR_LINE);
         System.out.println(" PROG2004 Assessment 2 - Theme Park Attraction System");
         System.out.println(" Student: Ziliang Lu (25259146)");
-        System.out.println(SEPARATOR_LINE);
-    }
-
-    // Prints how many assertions held at the end of the run.
-    private static void printTestSummary() {
-        System.out.println("\n" + SEPARATOR_LINE);
-        System.out.println(" Test summary: " + testsPassed + " passed, "
-                           + testsFailed + " failed.");
         System.out.println(SEPARATOR_LINE);
     }
 
@@ -113,6 +98,17 @@ public class AssignmentTwo {
         System.out.println("  " + amy);
         System.out.println("  " + ben);
         System.out.println("  " + chloe);
+
+        System.out.println("\nVisitors stored in an array:");
+        Visitor[] visitorGroup = {amy, ben, chloe};
+        for (Visitor visitor : visitorGroup) {
+            System.out.println("  " + visitor);
+        }
+        Staff[] staffGroup = {rideOperator, showOperator};
+        System.out.println("\nStaff stored in an array:");
+        for (Staff staff : staffGroup) {
+            System.out.println("  " + staff);
+        }
 
         ArrayList<Visitor> visitors = new ArrayList<Visitor>();
         visitors.add(amy);
@@ -520,612 +516,6 @@ public class AssignmentTwo {
         } catch (IOException exception) {
             System.out.println("  Could not write the broken file: "
                 + exception.getMessage());
-        }
-    }
-
-    // ------------------------------------------------------------------
-    // Tests
-    // ------------------------------------------------------------------
-
-    // Test 1 - Part 1: the people classes.
-    // The assertions are grouped by class: Person first (the identifier rule,
-    // the rejected values and upcasting), then Staff (defaults, rejected
-    // values and equality), then Visitor (ordering, equality and defaults).
-    private static void test1() {
-        System.out.println("\n  Test1 - Part 1: Person, Staff and Visitor");
-
-        // ---- Person: the static identifier rule ----
-        check("Person.isValidIdentifier(\"1001\") is true",
-              Person.isValidIdentifier("1001"));
-        check("Person.isValidIdentifier(\"\") is false",
-              !Person.isValidIdentifier(""));
-        check("Person.isValidIdentifier(\"10A1\") is false",
-              !Person.isValidIdentifier("10A1"));
-        check("Person.isValidIdentifier(null) is false",
-              !Person.isValidIdentifier(null));
-
-        // ---- Person: invalid values are rejected ----
-        String ageFieldName = null;
-        try {
-            new Visitor("9001", "Too Old", 130);
-        } catch (InvalidPersonException exception) {
-            ageFieldName = exception.getFieldName();
-        }
-        check("age 130 is rejected with field \"age\"",
-              "age".equals(ageFieldName));
-
-        String nameFieldName = null;
-        try {
-            new Staff("9002", "   ", 30);
-        } catch (InvalidPersonException exception) {
-            nameFieldName = exception.getFieldName();
-        }
-        check("a blank name is rejected with field \"name\"",
-              "name".equals(nameFieldName));
-
-        // ---- Person: upcasting and polymorphic methods ----
-        Person visitorPerson =
-            new Visitor("1005", "Grace Hall", 28, "Day Pass", 170);
-        check("a Person variable holds a Visitor",
-              visitorPerson instanceof Visitor);
-        check("getRole() returns \"Visitor\"",
-              "Visitor".equals(visitorPerson.getRole()));
-        check("toString() uses the Visitor version",
-              visitorPerson.toString().contains("Day Pass"));
-
-        Person staffPerson =
-            new Staff("2003", "Liam Stone", 45, "Show Operator", 29.0);
-        check("getRole() returns \"Staff\"",
-              "Staff".equals(staffPerson.getRole()));
-        check("the same variable type holds a Staff",
-              staffPerson instanceof Staff);
-
-        // ---- Staff: the default constructor values ----
-        Staff defaultStaff = new Staff("2010", "Default Position", 30);
-        check("position defaults to \"" + Staff.DEFAULT_POSITION + "\"",
-              Staff.DEFAULT_POSITION.equals(defaultStaff.getPosition()));
-        check("rate defaults to " + Staff.DEFAULT_HOURLY_RATE,
-              defaultStaff.getHourlyRate() == Staff.DEFAULT_HOURLY_RATE);
-        check("toString() shows the position",
-              defaultStaff.toString().contains(Staff.DEFAULT_POSITION));
-
-        // ---- Staff: invalid values are rejected ----
-        String rateFieldName = null;
-        try {
-            new Staff("2011", "Bad Rate", 30, "Operator", -1.0);
-        } catch (InvalidPersonException exception) {
-            rateFieldName = exception.getFieldName();
-        }
-        check("rate -1.0 is rejected with field \"hourlyRate\"",
-              "hourlyRate".equals(rateFieldName));
-
-        String positionFieldName = null;
-        try {
-            new Staff("2012", "No Position", 30, "  ", 20.0);
-        } catch (InvalidPersonException exception) {
-            positionFieldName = exception.getFieldName();
-        }
-        check("a blank position is rejected with field \"position\"",
-              "position".equals(positionFieldName));
-
-        // ---- Staff: equality by identifier and class ----
-        Staff firstStaff =
-            new Staff("2013", "Dana Whitfield", 34, "Ride Operator", 31.5);
-        Staff secondStaff =
-            new Staff("2013", "Dana Whitfield", 34, "Ride Operator", 32.0);
-        check("the same identifier gives equals()",
-              firstStaff.equals(secondStaff));
-        check("the same identifier gives the same hashCode()",
-              firstStaff.hashCode() == secondStaff.hashCode());
-        Person otherKind = new Visitor("2013", "Different Kind", 33);
-        check("a Staff is not equal to a Visitor with the same identifier",
-              !firstStaff.equals(otherKind));
-
-        // ---- Visitor: ordering by age ----
-        ArrayList<Visitor> visitors = new ArrayList<Visitor>();
-        visitors.add(new Visitor("3003", "Older", 40));
-        visitors.add(new Visitor("3001", "Youngest", 19));
-        visitors.add(new Visitor("3002", "Middle", 24));
-        visitors.add(new Visitor("3004", "Same Age", 24));
-        Collections.sort(visitors);
-        check("the youngest visitor comes first",
-              visitors.get(0).getAge() == 19);
-        check("the oldest visitor comes last",
-              visitors.get(3).getAge() == 40);
-        boolean ascending = true;
-        for (int index = 1; index < visitors.size(); index++) {
-            if (visitors.get(index - 1).getAge()
-                > visitors.get(index).getAge()) {
-                ascending = false;
-            }
-        }
-        check("the whole list is in ascending age order", ascending);
-        check("the two 24-year-olds are ordered by identifier",
-              visitors.get(1).getIdentifier()
-                  .compareTo(visitors.get(2).getIdentifier()) < 0);
-
-        // ---- Visitor: equality and de-duplication ----
-        Visitor firstVisitor =
-            new Visitor("4001", "Amy Chen", 24, "Day Pass", 168);
-        Visitor secondVisitor =
-            new Visitor("4001", "Amy Chen", 24, "Annual Pass", 180);
-        check("the same identifier means the same visitor",
-              firstVisitor.equals(secondVisitor));
-        check("the same identifier gives the same hashCode()",
-              firstVisitor.hashCode() == secondVisitor.hashCode());
-        HashSet<Visitor> distinctVisitors = new HashSet<Visitor>();
-        distinctVisitors.add(firstVisitor);
-        distinctVisitors.add(secondVisitor);
-        check("a HashSet keeps only one copy", distinctVisitors.size() == 1);
-
-        // ---- Visitor: the default constructor values ----
-        Visitor defaultVisitor = new Visitor("4002", "Chloe Reed", 17);
-        check("ticket defaults to \"" + Visitor.DEFAULT_TICKET_TYPE + "\"",
-              Visitor.DEFAULT_TICKET_TYPE.equals(defaultVisitor.getTicketType()));
-        check("height defaults to " + Visitor.DEFAULT_HEIGHT_CENTIMETRES + " cm",
-              defaultVisitor.getHeightCentimetres()
-                  == Visitor.DEFAULT_HEIGHT_CENTIMETRES);
-        check("toString() shows the ticket",
-              defaultVisitor.toString().contains(Visitor.DEFAULT_TICKET_TYPE));
-        check("toString() shows the height",
-              defaultVisitor.toString()
-                  .contains(Visitor.DEFAULT_HEIGHT_CENTIMETRES + " cm"));
-    }
-
-    // Test 2 - Part 2: attractions, operators and inspections.
-    // The assertions cover the operator link, the two different run rules,
-    // the inspection contract and the independence of the inspection records.
-    private static void test2() {
-        System.out.println("\n  Test2 - Part 2: Attraction, Ride, Show, Toilet");
-
-        Staff operator =
-            new Staff("2201", "Mia Turner", 29, "Ride Operator", 30.0);
-        Staff inspector =
-            new Staff("2202", "Owen Blake", 41, "Safety Inspector", 38.5);
-
-        // ---- the operator link ----
-        Ride ride = new Ride("5101", "Test Coaster", 2);
-        check("a new ride has no operator", !ride.hasOperator());
-        ride.assignOperator(operator);
-        check("the operator is remembered", ride.hasOperator());
-        check("the operator can be read back",
-              operator.equals(ride.getOperator()));
-        ride.removeOperator();
-        check("the operator can be removed", !ride.hasOperator());
-
-        // ---- the two run rules ----
-        ride.assignOperator(operator);
-        check("a ride with no visitors does not run", !ride.canRunCycle());
-        Show show = new Show("5102", "Test Show", 4);
-        check("a show with no operator does not run", !show.canRunCycle());
-        show.assignOperator(operator);
-        check("a show runs even with an empty house", show.canRunCycle());
-
-        // ---- inspection closes the ride ----
-        ride.startInspection(inspector);
-        check("the ride is closed during inspection", !ride.isOpen());
-        check("the status names the inspector",
-              ride.getInspectionStatus().contains("Owen Blake"));
-        check("a closed ride cannot run", !ride.canRunCycle());
-        ride.finishInspection("Brakes passed.");
-        check("the ride opens after inspection", ride.isOpen());
-        check("the result is recorded",
-              "Brakes passed.".equals(ride.getInspectionResult()));
-
-        // ---- a toilet honours the same contract ----
-        Toilet toilet = new Toilet("6101", "Test Toilet");
-        toilet.startInspection(inspector);
-        check("the toilet is closed during inspection", !toilet.isOpen());
-        toilet.finishInspection("Clean.");
-        check("the toilet opens after inspection", toilet.isOpen());
-        check("the toilet records its result",
-              "Clean.".equals(toilet.getInspectionResult()));
-
-        // ---- the two records are independent ----
-        check("the ride and the toilet keep separate results",
-              !toilet.getInspectionResult().equals(ride.getInspectionResult()));
-
-        // ---- a blank result is rejected ----
-        boolean rejected = false;
-        try {
-            ride.startInspection(inspector);
-            ride.finishInspection("   ");
-        } catch (IllegalArgumentException exception) {
-            rejected = true;
-        }
-        check("a blank inspection result is rejected", rejected);
-        ride.finishInspection("Re-checked.");
-        check("the ride is open again after the retry", ride.isOpen());
-    }
-
-    // Test 3 - Part 3: the waiting line.
-    // The assertions cover the first-in-first-out order, the empty line, the
-    // link between the line and the ride rule, and the unlimited line size.
-    private static void test3() {
-        System.out.println("\n  Test3 - Part 3: the waiting line");
-
-        Staff operator =
-            new Staff("3201", "Nina Brooks", 27, "Ride Operator", 30.0);
-        Ride ride = new Ride("5201", "Test Ghost Train", 2);
-        ride.assignOperator(operator);
-
-        Visitor first = new Visitor("1201", "Amy Chen", 24);
-        Visitor second = new Visitor("1202", "Ben Carter", 24);
-        Visitor third = new Visitor("1203", "Chloe Reed", 19);
-
-        // ---- an attraction starts with an empty line ----
-        check("a new attraction has an empty line",
-              ride.getWaitingVisitorCount() == 0);
-
-        // ---- visitors join the end of the line ----
-        ride.addVisitorToWaitingLine(first);
-        ride.addVisitorToWaitingLine(second);
-        ride.addVisitorToWaitingLine(third);
-        check("three visitors are waiting",
-              ride.getWaitingVisitorCount() == 3);
-
-        // ---- the front visitor is served first ----
-        Visitor served = ride.removeNextVisitorFromWaitingLine();
-        check("the first visitor is served first", first.equals(served));
-        check("the line shrinks to two",
-              ride.getWaitingVisitorCount() == 2);
-        served = ride.removeNextVisitorFromWaitingLine();
-        check("the second visitor is served next", second.equals(served));
-        served = ride.removeNextVisitorFromWaitingLine();
-        check("the third visitor is served last", third.equals(served));
-        check("the line is empty again", ride.getWaitingVisitorCount() == 0);
-
-        // ---- an empty line is handled politely ----
-        served = ride.removeNextVisitorFromWaitingLine();
-        check("an empty line returns null", served == null);
-
-        // ---- the line feeds the ride rule ----
-        check("the ride cannot run without a waiting visitor",
-              !ride.canRunCycle());
-        ride.addVisitorToWaitingLine(first);
-        check("the ride can run with a visitor waiting", ride.canRunCycle());
-
-        // ---- the line has no fixed limit ----
-        for (int number = 0; number < 20; number++) {
-            ride.addVisitorToWaitingLine(
-                new Visitor("1300" + number, "Guest " + number, 20));
-        }
-        check("the line holds twenty-one visitors",
-              ride.getWaitingVisitorCount() == 21);
-
-        // ---- a null visitor is rejected ----
-        boolean rejected = false;
-        try {
-            ride.addVisitorToWaitingLine(null);
-        } catch (IllegalArgumentException exception) {
-            rejected = true;
-        }
-        check("a null visitor is rejected", rejected);
-    }
-
-    // Test 4 - Part 4: the visit history.
-    // The assertions cover duplicates, membership, the count and the two
-    // independent orderings (by age, and by name with height as the tie-break).
-    private static void test4() {
-        System.out.println("\n  Test4 - Part 4: the visit history");
-
-        Ride ride = new Ride("5401", "History Test Ride", 2);
-        Visitor amyTall = new Visitor("1601", "Amy Chen", 24, "Day Pass", 170);
-        Visitor amyShort = new Visitor("1602", "Amy Chen", 24, "Day Pass", 150);
-        Visitor ben = new Visitor("1603", "Ben Carter", 19, "Annual Pass", 181);
-
-        check("a new attraction has an empty history",
-              ride.getServedVisitorCount() == 0);
-        check("an unknown visitor is not in the history",
-              !ride.hasServedVisitor(amyTall));
-
-        ride.recordServedVisitor(amyTall);
-        ride.recordServedVisitor(ben);
-        ride.recordServedVisitor(amyShort);
-        check("three visits are recorded", ride.getServedVisitorCount() == 3);
-        check("a visitor may appear more than once",
-              ride.hasServedVisitor(amyTall) && ride.hasServedVisitor(ben));
-
-        ArrayList<Visitor> history = ride.getVisitHistory();
-        check("the history keeps service order",
-              history.get(0).equals(amyTall) && history.get(1).equals(ben)
-              && history.get(2).equals(amyShort));
-
-        ArrayList<Visitor> byAge = new ArrayList<Visitor>(history);
-        Collections.sort(byAge);
-        check("age order starts with the youngest", byAge.get(0).getAge() == 19);
-        check("age order ends with the oldest", byAge.get(2).getAge() == 24);
-
-        ArrayList<Visitor> byName = new ArrayList<Visitor>(history);
-        Collections.sort(byName, new Comparator<Visitor>() {
-            @Override
-            public int compare(Visitor first, Visitor second) {
-                int nameComparison = first.getName().compareTo(second.getName());
-                if (nameComparison != 0) {
-                    return nameComparison;
-                }
-                return first.getHeightCentimetres()
-                    - second.getHeightCentimetres();
-            }
-        });
-        check("name order starts with Amy Chen",
-              "Amy Chen".equals(byName.get(0).getName()));
-        check("the same name is decided by height",
-              byName.get(0).getHeightCentimetres() == 150);
-        check("name order ends with Ben Carter",
-              "Ben Carter".equals(byName.get(2).getName()));
-        check("the original history is unchanged",
-              history.get(0).equals(amyTall));
-    }
-
-    // Test 5 - Part 5: operating an attraction.
-    // The assertions cover capacity, cycle counting, history updates and the
-    // three refusal reasons for a ride, plus the empty show.
-    private static void test5() {
-        System.out.println("\n  Test5 - Part 5: operating an attraction");
-
-        Staff operator =
-            new Staff("4501", "Mia Turner", 29, "Ride Operator", 30.0);
-        Staff inspector =
-            new Staff("4502", "Owen Blake", 41, "Safety Inspector", 38.5);
-        Ride ride = new Ride("5501", "Cycle Test Ride", 2);
-
-        Visitor amy = new Visitor("1701", "Amy Chen", 24);
-        Visitor ben = new Visitor("1702", "Ben Carter", 24);
-        Visitor chloe = new Visitor("1703", "Chloe Reed", 19);
-
-        // ---- no operator ----
-        ride.addVisitorToWaitingLine(amy);
-        ride.runCycle();
-        check("a ride without an operator does not run",
-              ride.getCyclesRun() == 0);
-        check("the visitor is still waiting",
-              ride.getWaitingVisitorCount() == 1);
-
-        // ---- empty line ----
-        ride.assignOperator(operator);
-        ride.removeNextVisitorFromWaitingLine();
-        ride.runCycle();
-        check("a ride with an empty line does not run",
-              ride.getCyclesRun() == 0);
-
-        // ---- capacity and cycle count ----
-        ride.addVisitorToWaitingLine(amy);
-        ride.addVisitorToWaitingLine(ben);
-        ride.addVisitorToWaitingLine(chloe);
-        ride.runCycle();
-        check("one cycle serves the capacity",
-              ride.getServedVisitorCount() == 2);
-        check("the third visitor is still waiting",
-              ride.getWaitingVisitorCount() == 1);
-        check("the first cycle is counted", ride.getCyclesRun() == 1);
-
-        ride.runCycle();
-        check("the second cycle serves the last visitor",
-              ride.getServedVisitorCount() == 3);
-        check("the line is empty", ride.getWaitingVisitorCount() == 0);
-        check("two cycles are counted", ride.getCyclesRun() == 2);
-
-        ride.runCycle();
-        check("an empty ride does not run again", ride.getCyclesRun() == 2);
-
-        // ---- closed for inspection ----
-        ride.addVisitorToWaitingLine(amy);
-        ride.startInspection(inspector);
-        ride.runCycle();
-        check("a closed ride does not run", ride.getCyclesRun() == 2);
-        ride.finishInspection("Reopened.");
-
-        // ---- show rules ----
-        Show show = new Show("5502", "Cycle Test Show", 3);
-        show.runCycle();
-        check("a show without an operator does not run",
-              show.getCyclesRun() == 0);
-        show.assignOperator(operator);
-        show.runCycle();
-        check("a show runs to an empty house", show.getCyclesRun() == 1);
-        check("an empty show records no visitor",
-              show.getServedVisitorCount() == 0);
-
-        show.addVisitorToWaitingLine(amy);
-        show.addVisitorToWaitingLine(ben);
-        show.addVisitorToWaitingLine(chloe);
-        show.runCycle();
-        check("a show serves its capacity", show.getServedVisitorCount() == 3);
-    }
-
-    // Test 6 - Part 6: managing the park.
-    // The assertions cover registration, one-step lookup, seats and the
-    // distinct visitor count, including duplicate objects for one person.
-    private static void test6() {
-        System.out.println("\n  Test6 - Part 6: managing the park");
-
-        Park park = new Park("Test Park");
-        Ride ride = new Ride("6101", "Test Coaster", 2);
-        Show show = new Show("6102", "Test Circus", 3);
-
-        park.registerAttraction(ride);
-        park.registerAttraction(show);
-        check("two attractions are registered",
-              park.getAttractionCount() == 2);
-
-        boolean duplicateRejected = false;
-        try {
-            park.registerAttraction(ride);
-        } catch (IllegalArgumentException exception) {
-            duplicateRejected = true;
-        }
-        check("a duplicate identifier is rejected", duplicateRejected);
-
-        check("lookup returns the same object",
-              park.findAttractionByIdentifier("6101") == ride);
-        check("an unknown identifier returns null",
-              park.findAttractionByIdentifier("9999") == null);
-
-        Visitor amy = new Visitor("1801", "Amy Chen", 24);
-        Visitor amyAgain = new Visitor("1801", "Amy Chen", 24);
-        Visitor ben = new Visitor("1802", "Ben Carter", 24);
-        ride.recordServedVisitor(amy);
-        ride.recordServedVisitor(ben);
-        show.recordServedVisitor(amyAgain);
-
-        check("the ride has served two seats",
-              ride.getServedVisitorCount() == 2);
-        check("the show has served one seat",
-              show.getServedVisitorCount() == 1);
-        check("the park total counts every seat",
-              park.getTotalSeatsServed() == 3);
-        check("the park counts two distinct visitors",
-              park.getDistinctVisitorCount() == 2);
-
-        boolean nullRejected = false;
-        try {
-            park.registerAttraction(null);
-        } catch (IllegalArgumentException exception) {
-            nullRejected = true;
-        }
-        check("a null attraction is rejected", nullRejected);
-
-        Park emptyPark = new Park("Empty Park");
-        check("an empty park has no distinct visitors",
-              emptyPark.getDistinctVisitorCount() == 0);
-    }
-
-    // Test 7 - Part 7: saving and restoring the park.
-    // The assertions cover a full round trip, the order of the waiting line
-    // and history, a missing file and a file with broken lines.
-    private static void test7() {
-        System.out.println("\n  Test7 - Part 7: saving and restoring the park");
-
-        Park park = new Park("Test Park");
-        Ride ride = new Ride("7101", "Saved Coaster", 2);
-        Show show = new Show("7102", "Saved Circus", 3);
-        park.registerAttraction(ride);
-        park.registerAttraction(show);
-        Staff operator =
-            new Staff("7103", "Mia Turner", 29, "Ride Operator", 30.0);
-        ride.assignOperator(operator);
-        show.assignOperator(operator);
-
-        Visitor amy = new Visitor("1701", "Amy Chen", 24);
-        Visitor ben = new Visitor("1702", "Ben Carter", 24);
-        Visitor chloe = new Visitor("1703", "Chloe Reed", 19);
-        ride.addVisitorToWaitingLine(amy);
-        ride.addVisitorToWaitingLine(ben);
-        ride.addVisitorToWaitingLine(chloe);
-        ride.runCycle();
-        show.addVisitorToWaitingLine(amy);
-        show.runCycle();
-
-        ParkFileStore store = new ParkFileStore();
-        boolean saved = true;
-        try {
-            store.save(park, "test-park-roundtrip.txt");
-        } catch (ParkFileException exception) {
-            saved = false;
-        }
-        check("the park can be saved", saved);
-
-        Park restored = null;
-        try {
-            restored = store.load("test-park-roundtrip.txt");
-        } catch (ParkFileException exception) {
-            restored = null;
-        }
-        check("the park can be loaded", restored != null);
-        check("both attractions are restored",
-              restored.getAttractionCount() == 2);
-
-        Attraction restoredRide = restored.findAttractionByIdentifier("7101");
-        check("the ride keeps its operator",
-              restoredRide.hasOperator()
-              && "7103".equals(restoredRide.getOperator().getIdentifier()));
-        check("the waiting line keeps its order",
-              restoredRide.getWaitingVisitorCount() == 1
-              && "1703".equals(restoredRide.getWaitingVisitors()
-                  .get(0).getIdentifier()));
-        check("the ride history keeps its order",
-              restoredRide.getServedVisitorCount() == 2
-              && "1701".equals(restoredRide.getVisitHistory()
-                  .get(0).getIdentifier())
-              && "1702".equals(restoredRide.getVisitHistory()
-                  .get(1).getIdentifier()));
-        check("the show history is restored",
-              restored.findAttractionByIdentifier("7102")
-                  .getServedVisitorCount() == 1);
-        check("the seats and distinct visitors survive",
-              restored.getTotalSeatsServed() == 3
-              && restored.getDistinctVisitorCount() == 2);
-
-        boolean missingReported = false;
-        try {
-            store.load("missing-test-park.txt");
-        } catch (ParkFileException exception) {
-            missingReported = true;
-        }
-        check("a missing file is reported", missingReported);
-
-        writeBrokenTestFile();
-        Park broken = null;
-        try {
-            broken = store.load("test-park-broken.txt");
-        } catch (ParkFileException exception) {
-            broken = null;
-        }
-        check("a broken file still loads a park", broken != null);
-        check("the valid attractions survive",
-              broken.getAttractionCount() == 2);
-        check("the valid history survives",
-              broken.findAttractionByIdentifier("7201")
-                  .getServedVisitorCount() == 1);
-        check("the broken records are counted",
-              store.getSkippedRecordCount() == 3);
-    }
-
-    // Writes a file with a broken visitor line, an unknown reference and an
-    // unknown record type, mixed with records that are still valid.
-    private static void writeBrokenTestFile() {
-        try (BufferedWriter writer =
-                 new BufferedWriter(new FileWriter("test-park-broken.txt"))) {
-            writer.write("PARK|Broken Test Park");
-            writer.newLine();
-            writer.write("STAFF|2201|Mia Turner|29|Ride Operator|30.00");
-            writer.newLine();
-            writer.write("VISITOR|3201|Amy Chen|24|Day Pass|168");
-            writer.newLine();
-            writer.write("ATTRACTION|Ride|7201|Broken Ride|2|2201");
-            writer.newLine();
-            writer.write("VISITOR|broken visitor line");
-            writer.newLine();
-            writer.write("WAITING|7201|9999");
-            writer.newLine();
-            writer.write("HISTORY|7201|3201");
-            writer.newLine();
-            writer.write("ATTRACTION|Show|7202|Broken Show|3|-");
-            writer.newLine();
-            writer.write("BROKEN|unknown record");
-            writer.newLine();
-        } catch (IOException exception) {
-            System.out.println("  Could not write the broken file: "
-                + exception.getMessage());
-        }
-    }
-
-    // ------------------------------------------------------------------
-    // Test helpers
-    // ------------------------------------------------------------------
-
-    // Records one assertion and prints it.
-    // The helper is static because it belongs to the test run, not to any one
-    // object. The first argument is the assertion text, the second is the
-    // condition that must be true.
-    private static void check(String description, boolean condition) {
-        if (condition) {
-            testsPassed++;
-            System.out.println("      [PASS] " + description);
-        } else {
-            testsFailed++;
-            System.out.println("      [FAIL] " + description);
         }
     }
 }

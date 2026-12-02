@@ -31,6 +31,7 @@ A2-Ziliang-Lu-25259146/
     Park.java                    all attractions, lookup, seats and distinct visitors
     ParkFileException.java       checked error for save and load failures
     ParkFileStore.java           save and load the park as tagged text records
+    TestSupport.java             shared assertion counter and summary
   README.md
 ```
 
@@ -58,7 +59,8 @@ JDK 26).
 
 ## Tests
 
-Tests are part of `AssignmentTwo` and run from `main`: `test1()` to `test7()`
-cover Parts 1 to 7, and Part 8 adds one more. Each assertion prints `[PASS]` or
-`[FAIL]`, and the run ends with a summary such as
-`Test summary: 109 passed, 0 failed.`
+Tests live inside the class they check: `Person.test()`, `Staff.test()`,
+`Visitor.test()`, `Attraction.test()`, `Ride.test()`, `Show.test()`,
+`Toilet.test()`, `Park.test()` and `ParkFileStore.test()`. The main method only
+calls them, and `TestSupport` prints the summary, for example
+`Test summary: 106 passed, 0 failed.`

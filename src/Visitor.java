@@ -1,3 +1,7 @@
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
+
 /*
  * Part 1: a visitor to the park.
  *
@@ -96,5 +100,53 @@ public class Visitor extends Person implements Comparable<Visitor> {
     public String toString() {
         return buildSharedDetails() + " | Visitor | " + ticketType
                + " | " + heightCentimetres + " cm";
+    }
+
+    // Tests ordering by age, equality and the constructor defaults.
+    public static void test() {
+        ArrayList<Visitor> visitors = new ArrayList<Visitor>();
+        visitors.add(new Visitor("3003", "Older", 40));
+        visitors.add(new Visitor("3001", "Youngest", 19));
+        visitors.add(new Visitor("3002", "Middle", 24));
+        visitors.add(new Visitor("3004", "Same Age", 24));
+        Collections.sort(visitors);
+
+        TestSupport.check("the youngest visitor comes first",
+            visitors.get(0).getAge() == 19);
+        TestSupport.check("the oldest visitor comes last",
+            visitors.get(3).getAge() == 40);
+        boolean ascending = true;
+        for (int index = 1; index < visitors.size(); index++) {
+            if (visitors.get(index - 1).getAge()
+                > visitors.get(index).getAge()) {
+                ascending = false;
+            }
+        }
+        TestSupport.check("the whole list is in ascending age order",
+            ascending);
+        TestSupport.check("the two 24-year-olds are ordered by identifier",
+            visitors.get(1).getIdentifier()
+                .compareTo(visitors.get(2).getIdentifier()) < 0);
+
+        Visitor first = new Visitor("4001", "Amy Chen", 24, "Day Pass", 168);
+        Visitor second = new Visitor("4001", "Amy Chen", 24, "Annual Pass", 180);
+        TestSupport.check("the same identifier means the same visitor",
+            first.equals(second));
+        TestSupport.check("the same identifier gives the same hashCode()",
+            first.hashCode() == second.hashCode());
+        HashSet<Visitor> distinct = new HashSet<Visitor>();
+        distinct.add(first);
+        distinct.add(second);
+        TestSupport.check("a HashSet keeps only one copy", distinct.size() == 1);
+
+        Visitor visitor = new Visitor("4002", "Chloe Reed", 17);
+        TestSupport.check("ticket defaults to \"" + DEFAULT_TICKET_TYPE + "\"",
+            DEFAULT_TICKET_TYPE.equals(visitor.getTicketType()));
+        TestSupport.check("height defaults to " + DEFAULT_HEIGHT_CENTIMETRES + " cm",
+            visitor.getHeightCentimetres() == DEFAULT_HEIGHT_CENTIMETRES);
+        TestSupport.check("toString() shows the ticket",
+            visitor.toString().contains(DEFAULT_TICKET_TYPE));
+        TestSupport.check("toString() shows the height",
+            visitor.toString().contains(DEFAULT_HEIGHT_CENTIMETRES + " cm"));
     }
 }

@@ -84,4 +84,21 @@ public class Toilet implements Inspectable {
         return "Identifier " + identifier + " | " + name + " | Toilet | "
             + getInspectionStatus();
     }
+
+    // Tests the inspection contract shared with Ride.
+    public static void test() {
+        Staff inspector =
+            new Staff("2401", "Owen Blake", 41, "Safety Inspector", 38.5);
+        Toilet toilet = new Toilet("6101", "Test Toilet");
+
+        toilet.startInspection(inspector);
+        TestSupport.check("the toilet is closed during inspection",
+            !toilet.isOpen());
+        toilet.finishInspection("Clean.");
+        TestSupport.check("the toilet opens after inspection", toilet.isOpen());
+        TestSupport.check("the toilet records its result",
+            "Clean.".equals(toilet.getInspectionResult()));
+    }
 }
+
+

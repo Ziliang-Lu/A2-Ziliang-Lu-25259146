@@ -134,4 +134,51 @@ public abstract class Person {
     public String toString() {
         return buildSharedDetails();
     }
+
+    // Tests the identifier rule, the rejected values and upcasting.
+    // The test lives in Person because Person is the first class checked.
+    public static void test() {
+        TestSupport.check("Person.isValidIdentifier(\"1001\") is true",
+            isValidIdentifier("1001"));
+        TestSupport.check("Person.isValidIdentifier(\"\") is false",
+            !isValidIdentifier(""));
+        TestSupport.check("Person.isValidIdentifier(\"10A1\") is false",
+            !isValidIdentifier("10A1"));
+        TestSupport.check("Person.isValidIdentifier(null) is false",
+            !isValidIdentifier(null));
+
+        String ageFieldName = null;
+        try {
+            new Visitor("9001", "Too Old", 130);
+        } catch (InvalidPersonException exception) {
+            ageFieldName = exception.getFieldName();
+        }
+        TestSupport.check("age 130 is rejected with field \"age\"",
+            "age".equals(ageFieldName));
+
+        String nameFieldName = null;
+        try {
+            new Staff("9002", "   ", 30);
+        } catch (InvalidPersonException exception) {
+            nameFieldName = exception.getFieldName();
+        }
+        TestSupport.check("a blank name is rejected with field \"name\"",
+            "name".equals(nameFieldName));
+
+        Person visitorPerson =
+            new Visitor("1005", "Grace Hall", 28, "Day Pass", 170);
+        TestSupport.check("a Person variable holds a Visitor",
+            visitorPerson instanceof Visitor);
+        TestSupport.check("getRole() returns \"Visitor\"",
+            "Visitor".equals(visitorPerson.getRole()));
+        TestSupport.check("toString() uses the Visitor version",
+            visitorPerson.toString().contains("Day Pass"));
+
+        Person staffPerson =
+            new Staff("2003", "Liam Stone", 45, "Show Operator", 29.0);
+        TestSupport.check("getRole() returns \"Staff\"",
+            "Staff".equals(staffPerson.getRole()));
+        TestSupport.check("the same variable type holds a Staff",
+            staffPerson instanceof Staff);
+    }
 }

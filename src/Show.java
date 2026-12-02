@@ -42,4 +42,29 @@ public class Show extends Attraction {
     public String toString() {
         return buildSharedDescription();
     }
+
+    // Tests the show rule: no operator refuses, an empty house still runs.
+    public static void test() {
+        Staff operator =
+            new Staff("2301", "Leo Grant", 35, "Show Operator", 28.5);
+        Show show = new Show("5502", "Cycle Test Show", 3);
+
+        show.runCycle();
+        TestSupport.check("a show without an operator does not run",
+            show.getCyclesRun() == 0);
+        show.assignOperator(operator);
+        show.runCycle();
+        TestSupport.check("a show runs to an empty house",
+            show.getCyclesRun() == 1);
+        TestSupport.check("an empty show records no visitor",
+            show.getServedVisitorCount() == 0);
+
+        show.addVisitorToWaitingLine(new Visitor("1701", "Amy Chen", 24));
+        show.addVisitorToWaitingLine(new Visitor("1702", "Ben Carter", 24));
+        show.addVisitorToWaitingLine(new Visitor("1703", "Chloe Reed", 19));
+        show.runCycle();
+        TestSupport.check("a show serves its capacity",
+            show.getServedVisitorCount() == 3);
+    }
 }
+

@@ -104,4 +104,69 @@ public class Staff extends Person {
         return buildSharedDetails() + " | Staff | " + position
                + " | $" + String.format("%.2f", hourlyRate) + "/hour";
     }
+
+    // Tests the constructor defaults, the rejected values, equality and the
+    // inspection method that lives in Staff.
+    public static void test() {
+        Staff defaultStaff = new Staff("2010", "Default Position", 30);
+        TestSupport.check("position defaults to \"" + DEFAULT_POSITION + "\"",
+            DEFAULT_POSITION.equals(defaultStaff.getPosition()));
+        TestSupport.check("rate defaults to " + DEFAULT_HOURLY_RATE,
+            defaultStaff.getHourlyRate() == DEFAULT_HOURLY_RATE);
+        TestSupport.check("toString() shows the position",
+            defaultStaff.toString().contains(DEFAULT_POSITION));
+
+        String rateFieldName = null;
+        try {
+            new Staff("2011", "Bad Rate", 30, "Operator", -1.0);
+        } catch (InvalidPersonException exception) {
+            rateFieldName = exception.getFieldName();
+        }
+        TestSupport.check("rate -1.0 is rejected with field \"hourlyRate\"",
+            "hourlyRate".equals(rateFieldName));
+
+        String positionFieldName = null;
+        try {
+            new Staff("2012", "No Position", 30, "  ", 20.0);
+        } catch (InvalidPersonException exception) {
+            positionFieldName = exception.getFieldName();
+        }
+        TestSupport.check("a blank position is rejected with field \"position\"",
+            "position".equals(positionFieldName));
+
+        Staff firstStaff =
+            new Staff("2013", "Dana Whitfield", 34, "Ride Operator", 31.5);
+        Staff secondStaff =
+            new Staff("2013", "Dana Whitfield", 34, "Ride Operator", 32.0);
+        TestSupport.check("the same identifier gives equals()",
+            firstStaff.equals(secondStaff));
+        TestSupport.check("the same identifier gives the same hashCode()",
+            firstStaff.hashCode() == secondStaff.hashCode());
+        Person otherKind = new Visitor("2013", "Different Kind", 33);
+        TestSupport.check("a Staff is not equal to a Visitor with the same identifier",
+            !firstStaff.equals(otherKind));
+
+        Staff inspector =
+            new Staff("2014", "Owen Blake", 41, "Safety Inspector", 38.5);
+        Ride ride = new Ride("5101", "Test Coaster", 2);
+        ride.startInspection(inspector);
+        TestSupport.check("an inspected ride is closed", !ride.isOpen());
+        TestSupport.check("the status names the inspector",
+            ride.getInspectionStatus().contains("Owen Blake"));
+        ride.finishInspection("Brakes passed.");
+        TestSupport.check("the inspected ride opens again", ride.isOpen());
+        TestSupport.check("the inspection result is recorded",
+            "Brakes passed.".equals(ride.getInspectionResult()));
+
+        boolean rejected = false;
+        try {
+            ride.startInspection(inspector);
+            ride.finishInspection("   ");
+        } catch (IllegalArgumentException exception) {
+            rejected = true;
+        }
+        TestSupport.check("a blank inspection result is rejected", rejected);
+        ride.finishInspection("Re-checked.");
+        TestSupport.check("the ride opens after a valid retry", ride.isOpen());
+    }
 }

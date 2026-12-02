@@ -366,4 +366,120 @@ public class ParkFileStore {
         warnings.add(warning);
         System.out.println("  Warning: " + warning);
     }
+
+    // Tests a full round trip, a missing file and a file with broken lines.
+    public static void test() {
+        Park park = new Park("Test Park");
+        Ride ride = new Ride("7101", "Saved Coaster", 2);
+        Show show = new Show("7102", "Saved Circus", 3);
+        park.registerAttraction(ride);
+        park.registerAttraction(show);
+        Staff operator =
+            new Staff("7103", "Mia Turner", 29, "Ride Operator", 30.0);
+        ride.assignOperator(operator);
+        show.assignOperator(operator);
+
+        Visitor amy = new Visitor("1701", "Amy Chen", 24);
+        Visitor ben = new Visitor("1702", "Ben Carter", 24);
+        Visitor chloe = new Visitor("1703", "Chloe Reed", 19);
+        ride.addVisitorToWaitingLine(amy);
+        ride.addVisitorToWaitingLine(ben);
+        ride.addVisitorToWaitingLine(chloe);
+        ride.runCycle();
+        show.addVisitorToWaitingLine(amy);
+        show.runCycle();
+
+        ParkFileStore store = new ParkFileStore();
+        boolean saved = true;
+        try {
+            store.save(park, "test-park-roundtrip.txt");
+        } catch (ParkFileException exception) {
+            saved = false;
+        }
+        TestSupport.check("the park can be saved", saved);
+
+        Park restored = null;
+        try {
+            restored = store.load("test-park-roundtrip.txt");
+        } catch (ParkFileException exception) {
+            restored = null;
+        }
+        TestSupport.check("the park can be loaded", restored != null);
+        TestSupport.check("both attractions are restored",
+            restored.getAttractionCount() == 2);
+
+        Attraction restoredRide = restored.findAttractionByIdentifier("7101");
+        TestSupport.check("the ride keeps its operator",
+            restoredRide.hasOperator()
+            && "7103".equals(restoredRide.getOperator().getIdentifier()));
+        TestSupport.check("the waiting line keeps its order",
+            restoredRide.getWaitingVisitorCount() == 1
+            && "1703".equals(restoredRide.getWaitingVisitors()
+                .get(0).getIdentifier()));
+        TestSupport.check("the ride history keeps its order",
+            restoredRide.getServedVisitorCount() == 2
+            && "1701".equals(restoredRide.getVisitHistory()
+                .get(0).getIdentifier())
+            && "1702".equals(restoredRide.getVisitHistory()
+                .get(1).getIdentifier()));
+        TestSupport.check("the show history is restored",
+            restored.findAttractionByIdentifier("7102")
+                .getServedVisitorCount() == 1);
+        TestSupport.check("the seats and distinct visitors survive",
+            restored.getTotalSeatsServed() == 3
+            && restored.getDistinctVisitorCount() == 2);
+
+        boolean missingReported = false;
+        try {
+            store.load("missing-test-park.txt");
+        } catch (ParkFileException exception) {
+            missingReported = true;
+        }
+        TestSupport.check("a missing file is reported", missingReported);
+
+        writeBrokenTestFile();
+        Park broken = null;
+        try {
+            broken = store.load("test-park-broken.txt");
+        } catch (ParkFileException exception) {
+            broken = null;
+        }
+        TestSupport.check("a broken file still loads a park", broken != null);
+        TestSupport.check("the valid attractions survive",
+            broken.getAttractionCount() == 2);
+        TestSupport.check("the valid history survives",
+            broken.findAttractionByIdentifier("7201")
+                .getServedVisitorCount() == 1);
+        TestSupport.check("the broken records are counted",
+            store.getSkippedRecordCount() == 3);
+    }
+
+    // Writes a file with a broken visitor line, an unknown reference and an
+    // unknown record type, mixed with records that are still valid.
+    private static void writeBrokenTestFile() {
+        try (BufferedWriter writer =
+                 new BufferedWriter(new FileWriter("test-park-broken.txt"))) {
+            writer.write("PARK|Broken Test Park");
+            writer.newLine();
+            writer.write("STAFF|2201|Mia Turner|29|Ride Operator|30.00");
+            writer.newLine();
+            writer.write("VISITOR|3201|Amy Chen|24|Day Pass|168");
+            writer.newLine();
+            writer.write("ATTRACTION|Ride|7201|Broken Ride|2|2201");
+            writer.newLine();
+            writer.write("VISITOR|broken visitor line");
+            writer.newLine();
+            writer.write("WAITING|7201|9999");
+            writer.newLine();
+            writer.write("HISTORY|7201|3201");
+            writer.newLine();
+            writer.write("ATTRACTION|Show|7202|Broken Show|3|-");
+            writer.newLine();
+            writer.write("BROKEN|unknown record");
+            writer.newLine();
+        } catch (IOException exception) {
+            System.out.println("  Could not write the broken file: "
+                + exception.getMessage());
+        }
+    }
 }
