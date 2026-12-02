@@ -31,12 +31,13 @@ A2-Ziliang-Lu-25259146/
     Park.java                    all attractions, lookup, seats and distinct visitors
     ParkFileException.java       checked error for save and load failures
     ParkFileStore.java           save and load the park as tagged text records
+    ParkServiceCounter.java      shared total and concurrency peak
+    ParkRunner.java              Runnable task that runs one attraction
     TestSupport.java             shared assertion counter and summary
   README.md
 ```
 
-Part 8 (concurrency) is added step by step; the class list in the design
-document is updated with each step.
+All eight parts of the assessment are implemented.
 
 ## Build and run
 
@@ -61,6 +62,6 @@ JDK 26).
 
 Tests live inside the class they check: `Person.test()`, `Staff.test()`,
 `Visitor.test()`, `Attraction.test()`, `Ride.test()`, `Show.test()`,
-`Toilet.test()`, `Park.test()` and `ParkFileStore.test()`. The main method only
-calls them, and `TestSupport` prints the summary, for example
-`Test summary: 106 passed, 0 failed.`
+`Toilet.test()`, `Park.test()`, `ParkFileStore.test()` and `ParkRunner.test()`.
+The main method only calls them, and `TestSupport` prints the summary, for
+example `Test summary: 112 passed, 0 failed.`

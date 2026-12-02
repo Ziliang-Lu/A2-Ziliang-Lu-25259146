@@ -3,6 +3,9 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 /*
  * The entry point of the theme park system.
@@ -56,7 +59,9 @@ public class AssignmentTwo {
         runPartSeven();
         ParkFileStore.test();
 
-        // Part 8 is added in the next step.
+        // Part 8 - running the park concurrently
+        runPartEight();
+        ParkRunner.test();
 
         TestSupport.printSummary();
     }
@@ -517,5 +522,67 @@ public class AssignmentTwo {
             System.out.println("  Could not write the broken file: "
                 + exception.getMessage());
         }
+    }
+
+    // ------------------------------------------------------------------
+    // Part 8 - running the park concurrently
+    // ------------------------------------------------------------------
+
+    // Demonstrates two attractions running at the same time.
+    private static void runPartEight() {
+        System.out.println("\n--- Part 8: running the park concurrently ---");
+        demonstrateConcurrentOperation();
+    }
+
+    // Starts a ride and a show in a pool, waits for both and reports the total.
+    private static void demonstrateConcurrentOperation() {
+        Park park = new Park("Concurrent Harbour Park");
+        Ride coaster = new Ride("8001", "Dragon Coaster", 2);
+        Show circus = new Show("8002", "Starlight Circus", 3);
+        park.registerAttraction(coaster);
+        park.registerAttraction(circus);
+
+        Staff rideOperator =
+            new Staff("8101", "Mia Turner", 29, "Ride Operator", 30.0);
+        Staff showOperator =
+            new Staff("8102", "Leo Grant", 35, "Show Operator", 28.5);
+        coaster.assignOperator(rideOperator);
+        circus.assignOperator(showOperator);
+
+        for (int number = 0; number < 6; number++) {
+            coaster.addVisitorToWaitingLine(
+                new Visitor("350" + number, "Rider " + number, 24));
+            circus.addVisitorToWaitingLine(
+                new Visitor("360" + number, "Guest " + number, 24));
+        }
+
+        ParkServiceCounter counter = new ParkServiceCounter();
+        ParkRunner rideRunner = new ParkRunner(coaster, 3, counter, 60);
+        ParkRunner showRunner = new ParkRunner(circus, 2, counter, 60);
+
+        System.out.println("\nStarting both attractions in a pool of two threads:");
+        ExecutorService executor = Executors.newFixedThreadPool(2);
+        boolean terminated = false;
+        try {
+            executor.submit(rideRunner);
+            executor.submit(showRunner);
+            executor.shutdown();
+            terminated = executor.awaitTermination(10, TimeUnit.SECONDS);
+        } catch (InterruptedException exception) {
+            Thread.currentThread().interrupt();
+        } finally {
+            if (!terminated) {
+                executor.shutdownNow();
+            }
+        }
+
+        System.out.println("\nFinal report:");
+        System.out.println("  All runners finished: " + terminated);
+        System.out.println("  Shared total: " + counter.getTotalVisitors());
+        System.out.println("  History total: " + park.getTotalSeatsServed());
+        System.out.println("  Maximum active runners: "
+            + counter.getMaximumActiveRunners());
+        System.out.println("  Ride cycles: " + coaster.getCyclesRun()
+            + ", show cycles: " + circus.getCyclesRun());
     }
 }
