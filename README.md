@@ -60,6 +60,92 @@ java -cp out AssignmentTwo
 The program needs no third-party libraries (JDK 17 or newer; checked with
 JDK 26).
 
+## 如何运行（中文）
+
+### 1. 环境要求
+
+- 安装 JDK 17 或更高版本（本项目在 JDK 26 上验证）。
+- 不需要任何第三方库，也不需要 IDE；用命令行即可。
+- 检查是否安装成功：
+
+```powershell
+java -version
+javac -version
+```
+
+### 2. 进入项目目录
+
+```powershell
+cd "A2提交\A2-Ziliang-Lu-25259146"
+```
+
+### 3. 编译
+
+PowerShell：
+
+```powershell
+javac -encoding UTF-8 -d out (Get-ChildItem src\*.java).FullName
+```
+
+cmd：
+
+```bat
+javac -encoding UTF-8 -d out src\*.java
+```
+
+编译结果会放在 `out\` 目录，出现 `out\AssignmentTwo.class` 就说明编译成功。
+
+### 4. 运行方式一：自动演示 + 测试
+
+```powershell
+java -cp out AssignmentTwo
+```
+
+程序会按 Part 1–8 依次演示：人员、设施与检查、排队、历史、跑一轮、公园统计、文件保存/恢复、并发运营；
+每个 Part 结束后调用对应类的 `test()`，最后输出：
+
+```
+Test summary: 113 passed, 0 failed.
+```
+
+### 5. 运行方式二：管理员交互控制台
+
+```powershell
+java -cp out AssignmentTwo console
+```
+
+启动后会出现菜单：
+
+```
+1. List all attractions     查看所有设施
+2. Show one attraction      查看某个设施的队列和历史（输入设施编号）
+3. Show park totals         查看全园人次和去重人数
+4. Run one cycle            让某个设施跑一轮（输入设施编号）
+5. Add a visitor to a line  往某个设施的队列加游客
+6. Inspect a ride           检查一个 Ride（输入设施编号和检查结果）
+7. Save the park            保存公园到文件（输入文件路径）
+8. Load the park            从文件读取公园
+0. Exit                     退出
+```
+
+例如想先看所有设施、再看全园统计、最后退出，依次输入 `1`、`3`、`0` 即可。
+
+### 6. 生成的文件
+
+- 保存公园时输入的文件名（例如 `park-backup.txt`）会生成在**当前运行目录**。
+- 读取时输入同一个路径即可恢复设施、操作员、队列和历史。
+- `park-backup.txt`、`park-broken.txt`、`test-park-*.txt` 已写进 `.gitignore`，不会被提交。
+
+### 7. 常见问题
+
+| 现象 | 处理 |
+|---|---|
+| `javac` 不是内部或外部命令 | 没装 JDK 或没配 `PATH`，安装 JDK 后重开终端 |
+| PowerShell 报 `*.java` 无效 | 用上面的 `(Get-ChildItem src\*.java).FullName` 写法 |
+| 中文输出乱码 | 在终端执行 `chcp 65001`，或把终端编码设为 UTF-8 |
+| 修改代码后结果没变 | 重新执行第 3 步编译，再运行 |
+| `Error: Could not find or load main class AssignmentTwo` | 确认在项目根目录运行，且 `out\AssignmentTwo.class` 存在 |
+
 ## Tests
 
 Tests live inside the class they check: `Person.test()`, `Staff.test()`,
