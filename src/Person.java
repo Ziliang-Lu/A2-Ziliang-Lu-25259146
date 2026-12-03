@@ -25,14 +25,22 @@ public abstract class Person {
     // The age of this person: between MINIMUM_AGE and MAXIMUM_AGE.
     private final int age;
 
-    // Creates a person after checking the identifier, the name and the age.
-    // The identifier must be digits only, the name must not be blank and the
-    // age must be inside the range the park accepts.
-    // Throws InvalidPersonException when one of the values cannot be used.
+    // The gender of this person, for example "Female" or "Male".
+    private final String gender;
+
+    // Creates a person whose gender is not recorded.
     protected Person(String identifier, String name, int age) {
+        this(identifier, name, age, "Not specified");
+    }
+
+    // Creates a person after checking the identifier, the name, the age and
+    // the gender.
+    // Throws InvalidPersonException when one of the values cannot be used.
+    protected Person(String identifier, String name, int age, String gender) {
         this.identifier = requireIdentifier(identifier);
         this.name = requireName(name);
         this.age = requireAge(age);
+        this.gender = requireGender(gender);
     }
 
     // Tells whether a piece of text can be used as an identifier.
@@ -82,6 +90,15 @@ public abstract class Person {
         return age;
     }
 
+    // Checks that the gender is recorded and not blank.
+    private static String requireGender(String gender) {
+        if (gender == null || gender.trim().length() == 0) {
+            throw new InvalidPersonException("gender",
+                "A gender must not be empty.");
+        }
+        return gender.trim();
+    }
+
     // Returns the identifier of this person.
     public String getIdentifier() {
         return identifier;
@@ -97,6 +114,11 @@ public abstract class Person {
         return age;
     }
 
+    // Returns the gender of this person.
+    public String getGender() {
+        return gender;
+    }
+
     // Returns the kind of person this object is: "Staff" or "Visitor".
     // Every subclass must answer this question in its own way.
     public abstract String getRole();
@@ -105,7 +127,8 @@ public abstract class Person {
     // Subclasses call this method from their own toString() so the shared
     // fields are formatted in one place only.
     protected String buildSharedDetails() {
-        return "Identifier " + identifier + " | " + name + " | age " + age;
+        return "Identifier " + identifier + " | " + name + " | age " + age
+            + " | " + gender;
     }
 
     // Compares two people by their identifier.
@@ -180,5 +203,10 @@ public abstract class Person {
             "Staff".equals(staffPerson.getRole()));
         TestSupport.check("the same variable type holds a Staff",
             staffPerson instanceof Staff);
+
+        Visitor gendered =
+            new Visitor("1006", "Gendered Guest", 30, "Female");
+        TestSupport.check("gender is recorded",
+            "Female".equals(gendered.getGender()));
     }
 }

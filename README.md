@@ -33,6 +33,7 @@ A2-Ziliang-Lu-25259146/
     ParkFileStore.java           save and load the park as tagged text records
     ParkServiceCounter.java      shared total and concurrency peak
     ParkRunner.java              Runnable task that runs one attraction
+    ParkConsole.java             interactive manager menu
     TestSupport.java             shared assertion counter and summary
   README.md
 ```
@@ -45,7 +46,8 @@ Windows PowerShell, from the project folder:
 
 ```powershell
 javac -encoding UTF-8 -d out (Get-ChildItem src\*.java).FullName
-java -cp out AssignmentTwo
+java -cp out AssignmentTwo            # scripted demos and tests
+java -cp out AssignmentTwo console    # interactive manager console
 ```
 
 or with cmd:
@@ -64,4 +66,4 @@ Tests live inside the class they check: `Person.test()`, `Staff.test()`,
 `Visitor.test()`, `Attraction.test()`, `Ride.test()`, `Show.test()`,
 `Toilet.test()`, `Park.test()`, `ParkFileStore.test()` and `ParkRunner.test()`.
 The main method only calls them, and `TestSupport` prints the summary, for
-example `Test summary: 112 passed, 0 failed.`
+example `Test summary: 113 passed, 0 failed.`

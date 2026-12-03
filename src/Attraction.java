@@ -395,3 +395,4 @@ public abstract class Attraction {
             history.get(0).equals(amyTall));
     }
 }
+

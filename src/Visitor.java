@@ -30,8 +30,14 @@ public class Visitor extends Person implements Comparable<Visitor> {
 
     // Creates a visitor with the default ticket and height.
     public Visitor(String identifier, String name, int age) {
-        this(identifier, name, age, DEFAULT_TICKET_TYPE,
-             DEFAULT_HEIGHT_CENTIMETRES);
+        this(identifier, name, age, "Not specified", DEFAULT_TICKET_TYPE,
+            DEFAULT_HEIGHT_CENTIMETRES);
+    }
+
+    // Creates a visitor with a recorded gender and the default ticket.
+    public Visitor(String identifier, String name, int age, String gender) {
+        this(identifier, name, age, gender, DEFAULT_TICKET_TYPE,
+            DEFAULT_HEIGHT_CENTIMETRES);
     }
 
     // Creates a visitor with the given ticket and height.
@@ -39,7 +45,15 @@ public class Visitor extends Person implements Comparable<Visitor> {
     // outside the range the park accepts.
     public Visitor(String identifier, String name, int age, String ticketType,
                    int heightCentimetres) {
-        super(identifier, name, age);
+        this(identifier, name, age, "Not specified", ticketType,
+            heightCentimetres);
+    }
+
+    // Creates a visitor with all of the details.
+    // Throws InvalidPersonException when a value cannot be used.
+    public Visitor(String identifier, String name, int age, String gender,
+                   String ticketType, int heightCentimetres) {
+        super(identifier, name, age, gender);
         this.ticketType = requireTicketType(ticketType);
         this.heightCentimetres = requireHeight(heightCentimetres);
     }

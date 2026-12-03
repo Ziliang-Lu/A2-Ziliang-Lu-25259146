@@ -26,7 +26,14 @@ public class Staff extends Person {
 
     // Creates a staff member with the default position and hourly rate.
     public Staff(String identifier, String name, int age) {
-        this(identifier, name, age, DEFAULT_POSITION, DEFAULT_HOURLY_RATE);
+        this(identifier, name, age, "Not specified",
+            DEFAULT_POSITION, DEFAULT_HOURLY_RATE);
+    }
+
+    // Creates a staff member with a recorded gender and the default position.
+    public Staff(String identifier, String name, int age, String gender) {
+        this(identifier, name, age, gender,
+            DEFAULT_POSITION, DEFAULT_HOURLY_RATE);
     }
 
     // Creates a staff member with the given position and hourly rate.
@@ -34,7 +41,14 @@ public class Staff extends Person {
     // rate is negative.
     public Staff(String identifier, String name, int age, String position,
                  double hourlyRate) {
-        super(identifier, name, age);
+        this(identifier, name, age, "Not specified", position, hourlyRate);
+    }
+
+    // Creates a staff member with all of the details.
+    // Throws InvalidPersonException when a value cannot be used.
+    public Staff(String identifier, String name, int age, String gender,
+                 String position, double hourlyRate) {
+        super(identifier, name, age, gender);
         this.position = requirePosition(position);
         this.hourlyRate = requireRate(hourlyRate);
     }

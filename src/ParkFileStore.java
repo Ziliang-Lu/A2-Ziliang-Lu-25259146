@@ -168,14 +168,16 @@ public class ParkFileStore {
     // Formats one staff record.
     private String formatStaff(Staff staff) {
         return "STAFF|" + staff.getIdentifier() + "|" + staff.getName() + "|"
-            + staff.getAge() + "|" + staff.getPosition() + "|"
+            + staff.getAge() + "|" + staff.getGender() + "|"
+            + staff.getPosition() + "|"
             + String.format("%.2f", staff.getHourlyRate());
     }
 
     // Formats one visitor record.
     private String formatVisitor(Visitor visitor) {
         return "VISITOR|" + visitor.getIdentifier() + "|" + visitor.getName()
-            + "|" + visitor.getAge() + "|" + visitor.getTicketType() + "|"
+            + "|" + visitor.getAge() + "|" + visitor.getGender() + "|"
+            + visitor.getTicketType() + "|"
             + visitor.getHeightCentimetres();
     }
 
@@ -287,16 +289,16 @@ public class ParkFileStore {
 
     // Builds one staff member from a record.
     private Staff parseStaff(String[] parts) {
-        requireFieldCount(parts, 6, "STAFF");
+        requireFieldCount(parts, 7, "STAFF");
         return new Staff(parts[1], parts[2], Integer.parseInt(parts[3]),
-            parts[4], Double.parseDouble(parts[5]));
+            parts[4], parts[5], Double.parseDouble(parts[6]));
     }
 
     // Builds one visitor from a record.
     private Visitor parseVisitor(String[] parts) {
-        requireFieldCount(parts, 6, "VISITOR");
+        requireFieldCount(parts, 7, "VISITOR");
         return new Visitor(parts[1], parts[2], Integer.parseInt(parts[3]),
-            parts[4], Integer.parseInt(parts[5]));
+            parts[4], parts[5], Integer.parseInt(parts[6]));
     }
 
     // Builds one ride or show from a record.
@@ -461,9 +463,9 @@ public class ParkFileStore {
                  new BufferedWriter(new FileWriter("test-park-broken.txt"))) {
             writer.write("PARK|Broken Test Park");
             writer.newLine();
-            writer.write("STAFF|2201|Mia Turner|29|Ride Operator|30.00");
+            writer.write("STAFF|2201|Mia Turner|29|Female|Ride Operator|30.00");
             writer.newLine();
-            writer.write("VISITOR|3201|Amy Chen|24|Day Pass|168");
+            writer.write("VISITOR|3201|Amy Chen|24|Female|Day Pass|168");
             writer.newLine();
             writer.write("ATTRACTION|Ride|7201|Broken Ride|2|2201");
             writer.newLine();

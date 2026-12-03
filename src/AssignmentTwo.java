@@ -25,8 +25,13 @@ public class AssignmentTwo {
         "==============================================================";
 
     // Runs the whole simulation.
-    // Each part is demonstrated first, then its class tests are called.
+    // With the argument "console" it starts the interactive manager console;
+    // otherwise it runs the scripted demos and the class tests.
     public static void main(String[] arguments) {
+        if (arguments.length > 0 && "console".equalsIgnoreCase(arguments[0])) {
+            ParkConsole.run();
+            return;
+        }
         printBanner();
 
         // Part 1 - modelling the park's people
@@ -502,9 +507,9 @@ public class AssignmentTwo {
                  new BufferedWriter(new FileWriter("park-broken.txt"))) {
             writer.write("PARK|Broken Park");
             writer.newLine();
-            writer.write("STAFF|2101|Mia Turner|29|Ride Operator|30.00");
+            writer.write("STAFF|2101|Mia Turner|29|Female|Ride Operator|30.00");
             writer.newLine();
-            writer.write("VISITOR|3001|Amy Chen|24|Day Pass|168");
+            writer.write("VISITOR|3001|Amy Chen|24|Female|Day Pass|168");
             writer.newLine();
             writer.write("ATTRACTION|Ride|7001|Broken Ride|2|2101");
             writer.newLine();
