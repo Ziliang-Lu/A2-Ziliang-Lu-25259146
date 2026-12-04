@@ -1,4 +1,5 @@
 import java.io.BufferedWriter;
+import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -461,8 +462,8 @@ public class AssignmentTwo {
 
         ParkFileStore store = new ParkFileStore();
         try {
-            store.save(park, "park-backup.txt");
-            Park restored = store.load("park-backup.txt");
+            store.save(park, "data/park-backup.txt");
+            Park restored = store.load("data/park-backup.txt");
             System.out.println("\nRestored park: " + restored);
             System.out.println("  Attractions restored: "
                 + restored.getAttractionCount());
@@ -483,7 +484,7 @@ public class AssignmentTwo {
 
         System.out.println("\nLoading a missing file:");
         try {
-            store.load("missing-park-file.txt");
+            store.load("data/missing-park-file.txt");
         } catch (ParkFileException exception) {
             System.out.println("  Reported: " + exception.getMessage());
         }
@@ -491,7 +492,7 @@ public class AssignmentTwo {
         System.out.println("\nLoading a file with broken lines:");
         writeBrokenParkFile();
         try {
-            Park brokenPark = store.load("park-broken.txt");
+            Park brokenPark = store.load("data/park-broken.txt");
             System.out.println("  Attractions restored: "
                 + brokenPark.getAttractionCount());
             System.out.println("  Skipped records: "
@@ -503,8 +504,9 @@ public class AssignmentTwo {
 
     // Writes a small file that contains one of each kind of faulty line.
     private static void writeBrokenParkFile() {
+        new File("data").mkdirs();
         try (BufferedWriter writer =
-                 new BufferedWriter(new FileWriter("park-broken.txt"))) {
+                 new BufferedWriter(new FileWriter("data/park-broken.txt"))) {
             writer.write("PARK|Broken Park");
             writer.newLine();
             writer.write("STAFF|2101|Mia Turner|29|Female|Ride Operator|30.00");

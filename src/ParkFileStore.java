@@ -1,5 +1,6 @@
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
+import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
@@ -37,12 +38,22 @@ public class ParkFileStore {
         this.warnings = new ArrayList<String>();
     }
 
+    // Creates the folder that will hold the file when it does not exist yet.
+    private void ensureParentDirectory(String filePath) {
+        File file = new File(filePath);
+        File parent = file.getParentFile();
+        if (parent != null && !parent.exists()) {
+            parent.mkdirs();
+        }
+    }
+
     // Saves the park to the given file.
     // Throws ParkFileException when the file cannot be written.
     public void save(Park park, String filePath) throws ParkFileException {
         if (park == null) {
             throw new IllegalArgumentException("A park must not be null.");
         }
+        ensureParentDirectory(filePath);
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(filePath))) {
             writeLine(writer, "PARK|" + park.getName());
 
@@ -394,7 +405,7 @@ public class ParkFileStore {
         ParkFileStore store = new ParkFileStore();
         boolean saved = true;
         try {
-            store.save(park, "test-park-roundtrip.txt");
+            store.save(park, "data/test-park-roundtrip.txt");
         } catch (ParkFileException exception) {
             saved = false;
         }
@@ -402,7 +413,7 @@ public class ParkFileStore {
 
         Park restored = null;
         try {
-            restored = store.load("test-park-roundtrip.txt");
+            restored = store.load("data/test-park-roundtrip.txt");
         } catch (ParkFileException exception) {
             restored = null;
         }
@@ -433,7 +444,7 @@ public class ParkFileStore {
 
         boolean missingReported = false;
         try {
-            store.load("missing-test-park.txt");
+            store.load("data/missing-test-park.txt");
         } catch (ParkFileException exception) {
             missingReported = true;
         }
@@ -442,7 +453,7 @@ public class ParkFileStore {
         writeBrokenTestFile();
         Park broken = null;
         try {
-            broken = store.load("test-park-broken.txt");
+            broken = store.load("data/test-park-broken.txt");
         } catch (ParkFileException exception) {
             broken = null;
         }
@@ -459,8 +470,9 @@ public class ParkFileStore {
     // Writes a file with a broken visitor line, an unknown reference and an
     // unknown record type, mixed with records that are still valid.
     private static void writeBrokenTestFile() {
+        new File("data").mkdirs();
         try (BufferedWriter writer =
-                 new BufferedWriter(new FileWriter("test-park-broken.txt"))) {
+                 new BufferedWriter(new FileWriter("data/test-park-broken.txt"))) {
             writer.write("PARK|Broken Test Park");
             writer.newLine();
             writer.write("STAFF|2201|Mia Turner|29|Female|Ride Operator|30.00");
