@@ -69,7 +69,7 @@ public class ParkConsole {
         printMenu();
         boolean running = true;
         while (running) {
-            String choice = readLine("Choose (0-8, m=menu): ");
+            String choice = readLine("Choose (0-13, m=menu): ");
             try {
                 if ("m".equalsIgnoreCase(choice)) {
                     printMenu();
@@ -89,6 +89,16 @@ public class ParkConsole {
                     savePark();
                 } else if ("8".equals(choice)) {
                     loadPark();
+                } else if ("9".equals(choice)) {
+                    displayVisitorCounts();
+                } else if ("10".equals(choice)) {
+                    removeVisitorFromLine();
+                } else if ("11".equals(choice)) {
+                    addAttraction();
+                } else if ("12".equals(choice)) {
+                    removeAttraction();
+                } else if ("13".equals(choice)) {
+                    changeAttraction();
                 } else if ("0".equals(choice)) {
                     running = false;
                 } else {
@@ -110,6 +120,11 @@ public class ParkConsole {
         System.out.println("6. Inspect a ride");
         System.out.println("7. Save the park");
         System.out.println("8. Load the park");
+        System.out.println("9. Show visitor counts");
+        System.out.println("10. Remove a visitor from a line");
+        System.out.println("11. Add an attraction");
+        System.out.println("12. Remove an attraction");
+        System.out.println("13. Change an attraction");
         System.out.println("0. Exit");
     }
 
@@ -208,6 +223,68 @@ public class ParkConsole {
         } catch (ParkFileException exception) {
             System.out.println("  Problem: " + exception.getMessage());
         }
+    }
+
+    // Shows how many visitors are waiting, served and distinct.
+    private void displayVisitorCounts() {
+        System.out.println("  Distinct visitors: "
+            + park.getDistinctVisitorCount());
+        System.out.println("  Waiting visitors: "
+            + park.getTotalWaitingVisitors());
+        for (Attraction attraction : park.getAttractions()) {
+            System.out.println("    " + attraction.getName() + ": waiting "
+                + attraction.getWaitingVisitorCount() + ", served "
+                + attraction.getServedVisitorCount());
+        }
+    }
+
+    // Removes one visitor from a waiting line; history is not changed.
+    private void removeVisitorFromLine() {
+        Attraction attraction =
+            park.findAttractionByIdentifier(readLine("Attraction id: "));
+        if (attraction == null) {
+            return;
+        }
+        String visitorIdentifier = readLine("Visitor id: ");
+        attraction.removeVisitorFromWaitingLine(visitorIdentifier);
+    }
+
+    // Adds a new ride or show and gives it a default operator.
+    private void addAttraction() {
+        String type = readLine("Type (Ride/Show): ");
+        String identifier = readLine("Identifier: ");
+        String name = readLine("Name: ");
+        int capacity = Integer.parseInt(readLine("Capacity per cycle: "));
+        Attraction attraction;
+        if ("Ride".equalsIgnoreCase(type)) {
+            attraction = new Ride(identifier, name, capacity);
+        } else if ("Show".equalsIgnoreCase(type)) {
+            attraction = new Show(identifier, name, capacity);
+        } else {
+            System.out.println("  Unknown attraction type: " + type);
+            return;
+        }
+        park.registerAttraction(attraction);
+        Staff operator = new Staff("9998", "Console Operator", 30, "Other",
+            "Operator", 25.0);
+        attraction.assignOperator(operator);
+    }
+
+    // Removes an attraction by identifier.
+    private void removeAttraction() {
+        park.removeAttraction(readLine("Attraction id: "));
+    }
+
+    // Changes the name and the capacity of an attraction.
+    private void changeAttraction() {
+        Attraction attraction =
+            park.findAttractionByIdentifier(readLine("Attraction id: "));
+        if (attraction == null) {
+            return;
+        }
+        attraction.changeName(readLine("New name: "));
+        int capacity = Integer.parseInt(readLine("New capacity per cycle: "));
+        attraction.changeCapacity(capacity);
     }
 
     // Reads one line, returning an empty string at end of input.

@@ -1,6 +1,7 @@
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.Queue;
 
@@ -22,10 +23,10 @@ public abstract class Attraction {
     private final String identifier;
 
     // The name visitors see on the sign.
-    private final String name;
+    private String name;
 
     // How many visitors one cycle can serve.
-    private final int capacityPerCycle;
+    private int capacityPerCycle;
 
     // The visitors waiting for this attraction, in the order they arrived.
     private final Queue<Visitor> waitingLine;
@@ -89,6 +90,19 @@ public abstract class Attraction {
         return capacityPerCycle;
     }
 
+    // Changes the name shown on the sign.
+    public void changeName(String name) {
+        this.name = requireText(name, "name");
+        System.out.println("  Attraction renamed to " + this.name + ".");
+    }
+
+    // Changes how many visitors one cycle can serve.
+    public void changeCapacity(int capacityPerCycle) {
+        this.capacityPerCycle = requireCapacity(capacityPerCycle);
+        System.out.println("  " + name + " now serves up to "
+            + this.capacityPerCycle + " visitor(s) per cycle.");
+    }
+
     // Returns how many cycles this attraction has run today.
     public int getCyclesRun() {
         return cyclesRun;
@@ -143,9 +157,29 @@ public abstract class Attraction {
         return nextVisitor;
     }
 
+    // Removes a waiting visitor by identifier; the history is not touched.
+    // Returns true when the visitor was in the line.
+    public boolean removeVisitorFromWaitingLine(String visitorIdentifier) {
+        if (visitorIdentifier == null) {
+            return false;
+        }
+        Iterator<Visitor> iterator = waitingLine.iterator();
+        while (iterator.hasNext()) {
+            Visitor visitor = iterator.next();
+            if (visitor.getIdentifier().equals(visitorIdentifier)) {
+                iterator.remove();
+                System.out.println("  " + visitor.getName()
+                    + " left the line for " + name + ".");
+                return true;
+            }
+        }
+        System.out.println("  No waiting visitor " + visitorIdentifier
+            + " for " + name + ".");
+        return false;
+    }
+
     // Prints every waiting visitor in the order they joined.
-    public void displayWaitingLine() {
-        System.out.println("  Waiting line for " + name + " ("
+    public void displayWaitingLine() {        System.out.println("  Waiting line for " + name + " ("
             + waitingLine.size() + " visitor(s)):");
         int position = 1;
         for (Visitor visitor : waitingLine) {
@@ -393,6 +427,17 @@ public abstract class Attraction {
             "Ben Carter".equals(byName.get(2).getName()));
         TestSupport.check("the original history is unchanged",
             history.get(0).equals(amyTall));
+
+        ride.changeName("Renamed Ghost Train");
+        TestSupport.check("the name can be changed",
+            "Renamed Ghost Train".equals(ride.getName()));
+        ride.changeCapacity(3);
+        TestSupport.check("the capacity can be changed",
+            ride.getCapacityPerCycle() == 3);
+        TestSupport.check("a waiting visitor can be removed",
+            ride.removeVisitorFromWaitingLine("1201"));
+        TestSupport.check("an unknown waiting visitor is reported",
+            !ride.removeVisitorFromWaitingLine("9999"));
     }
 }
 

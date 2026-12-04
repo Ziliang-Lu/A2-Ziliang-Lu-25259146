@@ -63,6 +63,30 @@ public class Park {
             + ") registered in " + name + ".");
     }
 
+    // Removes an attraction by identifier.
+    // Returns the removed attraction, or null when the identifier is unknown.
+    public Attraction removeAttraction(String identifier) {
+        Attraction removed = attractions.remove(identifier);
+        if (removed == null) {
+            System.out.println("  No attraction with identifier " + identifier
+                + " in " + name + ".");
+            return null;
+        }
+        System.out.println("  " + removed.getName() + " (" + identifier
+            + ") removed from " + name + ".");
+        return removed;
+    }
+
+    // Returns how many visitors are waiting across all attractions.
+    public int getTotalWaitingVisitors() {
+        int waitingVisitors = 0;
+        for (Attraction attraction : attractions.values()) {
+            waitingVisitors = waitingVisitors
+                + attraction.getWaitingVisitorCount();
+        }
+        return waitingVisitors;
+    }
+
     // Returns the attraction with the given identifier, or null when none is
     // registered. The lookup is one get() on the map.
     public Attraction findAttractionByIdentifier(String identifier) {
@@ -183,6 +207,15 @@ public class Park {
             nullRejected = true;
         }
         TestSupport.check("a null attraction is rejected", nullRejected);
+
+        Attraction removed = park.removeAttraction("6102");
+        TestSupport.check("an attraction can be removed",
+            removed != null && park.getAttractionCount() == 1
+            && park.findAttractionByIdentifier("6102") == null);
+        TestSupport.check("removing an unknown attraction returns null",
+            park.removeAttraction("9999") == null);
+        TestSupport.check("the park reports its waiting visitors",
+            park.getTotalWaitingVisitors() == 0);
 
         Park emptyPark = new Park("Empty Park");
         TestSupport.check("an empty park has no distinct visitors",
