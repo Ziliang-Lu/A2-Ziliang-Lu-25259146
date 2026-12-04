@@ -4,8 +4,9 @@ PROG2004 Assessment 2 — Theme Park Attraction & Visitor Management System.
 
 A console-based backbone for a theme park: staff operate rides and shows,
 visitors queue for them, and the park records who has been served. There is no
-user interface; `AssignmentTwo.main` runs a scripted simulation and prints
-everything to the console.
+graphical user interface; `AssignmentTwo.main` runs a scripted simulation and
+prints everything to the console, and an optional manager console allows
+interactive use.
 
 ## Student
 
@@ -17,10 +18,10 @@ everything to the console.
 ```
 A2-Ziliang-Lu-25259146/
   src/
-    AssignmentTwo.java           entry point: part demos + tests
+    AssignmentTwo.java           entry point: part demos + class tests
     Person.java                  abstract parent of Staff and Visitor
-    Staff.java                   staff member: position, hourly rate, inspections
-    Visitor.java                 visitor: ticket and height, ordered by age
+    Staff.java                   staff member: gender, position, hourly rate
+    Visitor.java                 visitor: gender, ticket, height, ordered by age
     InvalidPersonException.java  unchecked error for invalid person data
     Inspectable.java             interface for anything staff can inspect
     InspectionRecord.java        inspection state shared by Ride and Toilet
@@ -40,117 +41,93 @@ A2-Ziliang-Lu-25259146/
 
 All eight parts of the assessment are implemented.
 
-## Build and run
+## Requirements
 
-Windows PowerShell, from the project folder:
+- JDK 17 or newer (checked with JDK 26).
+- No third-party libraries and no IDE required.
 
-```powershell
-javac -encoding UTF-8 -d out (Get-ChildItem src\*.java).FullName
-java -cp out AssignmentTwo            # scripted demos and tests
-java -cp out AssignmentTwo console    # interactive manager console
-```
-
-or with cmd:
-
-```bat
-javac -encoding UTF-8 -d out src\*.java
-java -cp out AssignmentTwo
-```
-
-The program needs no third-party libraries (JDK 17 or newer; checked with
-JDK 26).
-
-## 如何运行（中文）
-
-### 1. 环境要求
-
-- 安装 JDK 17 或更高版本（本项目在 JDK 26 上验证）。
-- 不需要任何第三方库，也不需要 IDE；用命令行即可。
-- 检查是否安装成功：
+Check the installation:
 
 ```powershell
 java -version
 javac -version
 ```
 
-### 2. 进入项目目录
+## Build
+
+From the project folder:
 
 ```powershell
-cd "A2提交\A2-Ziliang-Lu-25259146"
-```
-
-### 3. 编译
-
-PowerShell：
-
-```powershell
+cd "A2-Ziliang-Lu-25259146"
 javac -encoding UTF-8 -d out (Get-ChildItem src\*.java).FullName
 ```
 
-cmd：
+With cmd:
 
 ```bat
 javac -encoding UTF-8 -d out src\*.java
 ```
 
-编译结果会放在 `out\` 目录，出现 `out\AssignmentTwo.class` 就说明编译成功。
+The compiled classes go into `out\`. The build is successful when
+`out\AssignmentTwo.class` exists.
 
-### 4. 运行方式一：自动演示 + 测试
+## Run the scripted demo and tests
 
 ```powershell
 java -cp out AssignmentTwo
 ```
 
-程序会按 Part 1–8 依次演示：人员、设施与检查、排队、历史、跑一轮、公园统计、文件保存/恢复、并发运营；
-每个 Part 结束后调用对应类的 `test()`，最后输出：
+The program demonstrates Parts 1-8 in order: people, attractions and
+inspection, waiting line, visit history, running a cycle, park reports, file
+save/restore, and concurrent operation. After each part it calls the matching
+`test()` method and prints a final summary such as:
 
 ```
 Test summary: 120 passed, 0 failed.
 ```
 
-### 5. 运行方式二：管理员交互控制台
+## Run the interactive manager console
 
 ```powershell
 java -cp out AssignmentTwo console
 ```
 
-启动后会出现菜单：
+The menu is:
 
 ```
-1. List all attractions     查看所有设施
-2. Show one attraction      查看某个设施的队列和历史（输入设施编号）
-3. Show park totals         查看全园人次和去重人数
-4. Run one cycle            让某个设施跑一轮（输入设施编号）
-5. Add a visitor to a line  往某个设施的队列加游客
-6. Inspect a ride           检查一个 Ride（输入设施编号和检查结果）
-7. Save the park            保存公园到文件（输入文件路径）
-8. Load the park            从文件读取公园
-9. Show visitor counts      查看全园/各设施游客数量
-10. Remove a visitor       从队列删除游客
-11. Add an attraction       增加设施
-12. Remove an attraction    删除设施
-13. Change an attraction    修改设施名称/每轮人数
-0. Exit                     退出
+1. List all attractions
+2. Show one attraction
+3. Show park totals
+4. Run one cycle
+5. Add a visitor to a line
+6. Inspect a ride
+7. Save the park
+8. Load the park
+9. Show visitor counts
+10. Remove a visitor from a line
+11. Add an attraction
+12. Remove an attraction
+13. Change an attraction
+0. Exit
 ```
 
-例如想先看所有设施、再看全园统计、最后退出，依次输入 `1`、`3`、`0` 即可。
+Example: enter `1` to list the attractions, `3` for park totals, and `0` to
+exit. The console starts with two demo attractions:
 
-### 6. 生成的文件
+| Identifier | Name | Type | Capacity |
+|---|---|---|---|
+| 9001 | Dragon Coaster | Ride | 2 |
+| 9002 | Starlight Circus | Show | 3 |
 
-- 自动演示和测试会把存档、坏文件测试数据写到 **`data\`** 目录，例如 `data\park-backup.txt`、`data\test-park-roundtrip.txt`。
-- 第一次写入时程序会自动创建 `data\` 目录。
-- 读取时输入同一个路径即可恢复设施、操作员、队列和历史。
-- `data\` 已写进 `.gitignore`，不会被提交。
+## Generated data files
 
-### 7. 常见问题
-
-| 现象 | 处理 |
-|---|---|
-| `javac` 不是内部或外部命令 | 没装 JDK 或没配 `PATH`，安装 JDK 后重开终端 |
-| PowerShell 报 `*.java` 无效 | 用上面的 `(Get-ChildItem src\*.java).FullName` 写法 |
-| 中文输出乱码 | 在终端执行 `chcp 65001`，或把终端编码设为 UTF-8 |
-| 修改代码后结果没变 | 重新执行第 3 步编译，再运行 |
-| `Error: Could not find or load main class AssignmentTwo` | 确认在项目根目录运行，且 `out\AssignmentTwo.class` 存在 |
+- The demo and the tests write save files and test data into a `data\` folder,
+  for example `data\park-backup.txt` and `data\test-park-roundtrip.txt`.
+- The folder is created automatically on the first write; it does not need to
+  exist before running.
+- To restore, enter the same path in the console or pass it to the loader.
+- `data\` is listed in `.gitignore` and is not committed; the submission zip
+  only contains `src`, `README.md` and `.gitignore`.
 
 ## Tests
 
@@ -159,3 +136,27 @@ Tests live inside the class they check: `Person.test()`, `Staff.test()`,
 `Toilet.test()`, `Park.test()`, `ParkFileStore.test()` and `ParkRunner.test()`.
 The main method only calls them, and `TestSupport` prints the summary, for
 example `Test summary: 120 passed, 0 failed.`
+
+## Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| `javac` is not recognized | Install a JDK and add it to `PATH`, then reopen the terminal |
+| PowerShell rejects `*.java` | Use `(Get-ChildItem src\*.java).FullName` as shown above |
+| Chinese output is garbled | Run `chcp 65001` or set the terminal encoding to UTF-8 |
+| Code changes have no effect | Recompile with the `javac` command, then run again |
+| `Could not find or load main class AssignmentTwo` | Run from the project root and make sure `out\AssignmentTwo.class` exists |
+
+## Design notes
+
+- `Person` and `Attraction` are abstract; shared state and validation live in
+  the parent, subclasses add their own rules.
+- `Inspectable` expresses a capability shared by `Ride` and `Toilet`, which do
+  not share a parent class; `InspectionRecord` is reused by composition.
+- Collections are chosen by meaning: `Queue` + `LinkedList` for FIFO,
+  `ArrayList` for a history that allows duplicates, `HashMap` for one-step
+  lookup by identifier, and `HashSet` for park-wide distinct visitors.
+- Files use one tagged record per line, a two-pass restore, warning-based
+  skipping of bad lines, and `try-with-resources` for every reader and writer.
+- Concurrency uses `Runnable`, a fixed thread pool, a synchronized shared
+  counter, and `awaitTermination` before the total is read.
